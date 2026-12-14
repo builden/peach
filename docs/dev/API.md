@@ -1,4 +1,4 @@
-<!-- translated-from: docs/zh-CN/dev/API.md sha256:2da784b4caff -->
+<!-- translated-from: docs/zh-CN/dev/API.md sha256:aaa5de96c8d8 -->
 
 # API reference
 
@@ -123,11 +123,14 @@ The `library` in collection queries is the persistent `library_id`; an unknown I
 | GET | `/api/timeline` | Index of timeline previews |
 | GET, HEAD | `/timeline` | One frame of a timeline preview |
 | POST | `/api/external-playback`, `/api/local-playback` | Generate an external player URL; open with the local player on the computer running Peach |
+| GET, POST | `/api/video-export` | Inspect source specs and progress, generate a compressed video, cancel encoding, or reveal the export in Finder on the Mac running Peach |
+| POST | `/api/video-export/replace` | Confirm source replacement or retry refreshing media specs on the ledger writer |
 
 - The `video` in `/api/subtitles/memory?video=` is written as `item:<asset ID>` or `follow:<post ID>:<main or media index>`. The `selected` of `PUT` is a track key, and `null` means off; you can attach `track: {key, name, text}` to save converted WebVTT. Reading returns `selected` and `tracks: [{key, name, src}]`, and subtitle content is read through `src`. An invalid video identifier returns 400; a missing video or subtitle returns 404.
 - `/api/assets/{id}/subtitles` merges registered subtitles with matching subtitles discovered on the fly in the video's directory, deduplicated by path, without entering subdirectories or writing to the database. The returned `id` is stable by file name, and `legacy_id` is used to restore a saved choice of a registered track. The `track` parameter in `src` is bound to the file identity, so directory changes don't change which subtitle is fetched; a vanished file or invalid identity returns 404. SRT, ASS, SSA, and VTT are supported, with a 4 MiB read limit per file; media directories without authorization don't take part in discovery.
 - For an existing external preview, `/api/timeline?id=<asset ID>` returns `source`, `frames`, `estimated`, `cues`: each `cues` item is `[start seconds, end seconds]`, `interval` is 0, and `columns` and `rows` are 1; only JPG previews estimated at the default interval are marked `estimated: true`. Peach's own cache returns a fixed interval and sprite sheet size. When Peach's own cache also exists, the external preview index also carries `fallback`.
 - `/timeline?id=<asset ID>&s=<frame number>&source=<source>` returns a cropped JPEG; for Peach's own cache, `source` is `peach` and `s` is the sprite sheet number. It supports `HEAD`, `ETag`, and private cache revalidation. For the preview format, see [Video previews](VIDEO_PREVIEWS.md).
+- `GET /api/video-export?id=<asset ID>` returns local capability and job status. Add `inspect=1` to read source specs and predicted output sizes. `POST` with `start` accepts `id` and `preset` (`auto`, `1080`, or `2160`). The `cancel`, `open`, `replace`, and `refresh` actions require both `id` and `job_id`. Completed exports go to the Downloads folder of the user running Peach.
 
 ### Follow, Wanted, and JAV
 

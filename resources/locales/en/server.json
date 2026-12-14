@@ -3142,6 +3142,24 @@
       "checkStopped": "Link check stopped",
       "pruneStopped": "Link cleanup stopped"
     },
+    "videoExport": {
+      "invalidVideo": "Could not read the complete video specs.",
+      "nameBusy": "There are too many exports with the same name in Downloads.",
+      "sourceUnavailable": "This Mac cannot read the source video.",
+      "alreadyHevc": "The source already uses H.265.",
+      "probeMissing": "Install ffprobe to read the video specs.",
+      "encoderMissing": "HandBrakeCLI was not found on this Mac.",
+      "invalidPreset": "Choose Automatic, 1080p or 4K.",
+      "busy": "A video job is already running. Wait for it to finish.",
+      "cancelled": "Encoding canceled.",
+      "encodeFailed": "VideoToolbox encoding failed.",
+      "outputInvalid": "The result has an unexpected codec, resolution or duration.",
+      "sourceChanged": "The source changed during processing. Generate a new compressed video.",
+      "writerRequired": "This Mac’s database is read-only. Source replacement and media spec updates are unavailable.",
+      "cannotReplace": "The export cannot replace the file at the original path.",
+      "outputChanged": "The export was moved or changed. Generate it again.",
+      "invalidAction": "This video export action is unavailable."
+    },
     "webMediaRepair": {
       "repairStopped": "Media repair stopped",
       "scanStopped": "Media check stopped"

@@ -16,6 +16,7 @@ import json
 import os
 import sqlite3
 import subprocess
+import time
 from collections.abc import Callable, Sequence
 from concurrent.futures import ThreadPoolExecutor, wait, FIRST_COMPLETED
 from contextlib import closing
@@ -135,6 +136,26 @@ def measure(ffprobe: str, asset_id: int, path: str, timeout: float = TIMEOUT_SEC
         event('media-probe', asset_id=asset_id, reason='duration_unavailable')
     return (duration, width, height, codec, fps, audio,
             *context_fields(width, height, duration), asset_id)
+
+
+def record_replacement(contract, asset_id, source, ffprobe, *, expected_path=None) -> None:
+    """按原资产刷新文件规格，旧内容的哈希随之失效。"""
+    from .media_io import file_stat
+
+    info = file_stat(source)
+    measured = measure(str(ffprobe), asset_id, str(source))
+    with contract.write_transaction() as connection:
+        if expected_path is not None:
+            row = connection.execute("SELECT path FROM asset WHERE id=? AND disposal IS NULL", (asset_id,)).fetchone()
+            if row is None or row[0] != expected_path:
+                raise UserValueError('errors.videoExport.sourceChanged')
+            if measured[0] <= 0 or min(measured[1:3]) <= 0:
+                raise UserValueError('errors.videoExport.outputInvalid')
+        connection.execute(UPDATE, measured)
+        connection.execute(
+            "UPDATE asset SET size=?,mtime=?,hash=NULL,hash_kind=NULL WHERE id=?",
+            (info.st_size, time.strftime("%Y-%m-%d", time.localtime(info.st_mtime)), asset_id))
+    contract.cache_bust()
 
 
 def probe_unmeasured(

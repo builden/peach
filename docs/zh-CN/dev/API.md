@@ -121,11 +121,14 @@
 | GET | `/api/timeline` | 时间轴预览的索引 |
 | GET、HEAD | `/timeline` | 时间轴预览的一帧 |
 | POST | `/api/external-playback`、`/api/local-playback` | 生成外部播放器地址；在运行 Peach 的电脑上用本机播放器打开 |
+| GET、POST | `/api/video-export` | 在 Mac 本机读取源规格与转码进度，生成压缩版、取消转码或在访达定位 |
+| POST | `/api/video-export/replace` | 在账本写入端确认替换原片，或重试刷新规格 |
 
 - `/api/subtitles/memory?video=` 的 `video` 写成 `item:<资产 ID>` 或 `follow:<帖子 ID>:<main 或媒体序号>`。`PUT` 的 `selected` 是轨道键，`null` 表示关闭；可附 `track: {key, name, text}` 保存转换后的 WebVTT。读取返回 `selected` 和 `tracks: [{key, name, src}]`，字幕内容经 `src` 读取。视频标识无效返回 400，视频或字幕不存在返回 404。
 - `/api/assets/{id}/subtitles` 合并已登记的字幕与视频同目录下即时发现的配对字幕，按路径去重，不进子目录，不写数据库。返回的 `id` 按文件名稳定，`legacy_id` 用来恢复已保存的登记轨道选择。`src` 里的 `track` 参数绑定文件身份，目录内容变化不改变取到的字幕；文件消失或身份无效返回 404。支持 SRT、ASS、SSA、VTT，单个文件读取上限 4 MiB；未获授权的媒体目录不参与发现。
 - `/api/timeline?id=<资产 ID>` 对已有的外部预览返回 `source`、`frames`、`estimated`、`cues`：`cues` 每项为 `[开始秒数, 结束秒数]`，`interval` 为 0，`columns`、`rows` 为 1；只有 JPG、按默认间隔估算出来的预览标 `estimated: true`。Peach 自己的缓存返回固定间隔与拼图尺寸。同时有自有缓存时，外部预览的索引还带 `fallback`。
 - `/timeline?id=<资产 ID>&s=<帧号>&source=<来源>` 返回裁好的 JPEG；自有缓存的 `source` 为 `peach`，`s` 是拼图编号。支持 `HEAD`、`ETag` 与私有缓存复验。预览格式见 [视频预览](VIDEO_PREVIEWS.md)。
+- `GET /api/video-export?id=<资产 ID>` 返回本机能力和任务状态。加 `inspect=1` 读取源文件和各档的预计输出规格。`POST` 的 `start` 接受 `id` 和 `preset`（`auto`、`1080` 或 `2160`），`cancel`、`open`、`replace`、`refresh` 都绑定 `id` 和 `job_id`。完成的压缩版放在运行 Peach 的用户的下载目录。
 
 ### 关注、想要与 JAV
 
