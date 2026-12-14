@@ -52,6 +52,7 @@ export interface DetailItem extends Omit<CardFields, 'tags'> {
   width?: number | null;
   height?: number | null;
   release_date?: string | null;
+  vcodec?: string | null;
   region?: string | null;
   region_label?: string | null;
   /** 产地显示名的 code（`server:labels.regions.<分区码>`）。 */

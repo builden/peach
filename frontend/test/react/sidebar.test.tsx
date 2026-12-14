@@ -100,7 +100,7 @@ const chip = (value: string, n: number | null = 1, extra: Partial<SidebarChip> =
 
 const facets = (patch: Partial<SidebarFacets> = {}): SidebarFacets => ({
   locations: [chip('local', 3), chip('115', 2, { offline: '这块盘没挂上' })],
-  regions: [], orientations: [], performerCounts: [], creators: [], tags: [chip('a', 5), chip('b', 4)], tech: [], followTags: [],
+  regions: [], orientations: [], videoCodecs: [], performerCounts: [], creators: [], tags: [chip('a', 5), chip('b', 4)], tech: [], followTags: [],
   duration: false, ...patch,
 });
 
@@ -303,6 +303,20 @@ describe('导航', () => {
 });
 
 describe('筛选分组', async () => {
+  it('按视频编码多选并随其他筛选更新数量', async () => {
+    const { scroll, host, render } = await setup();
+    const h264 = chip('h264', 3, { label: 'H.264' });
+    const hevc = chip('hevc', 2, { label: 'H.265 (HEVC)' });
+    const content = { kind: 'catalog' as const, key: '1', facets: facets({ videoCodecs: [h264, hevc] }) };
+    render({ content, filters: { vcodec: 'h264' }, latest: facets({ videoCodecs: [{ ...h264, n: 1 }] }) });
+    expect(group(scroll, '视频编码')).not.toBeNull();
+    expect(chipOf(scroll, 'vcodec', 'h264')?.getAttribute('aria-pressed')).toBe('true');
+    expect(chipOf(scroll, 'vcodec', 'h264')?.querySelector('[data-sidebar-count]')?.textContent).toBe('1');
+    expect(chipOf(scroll, 'vcodec', 'hevc')?.querySelector('[data-sidebar-count]')?.textContent).toBe('0');
+    await click(chipOf(scroll, 'vcodec', 'hevc'));
+    expect(host.toggleChip).toHaveBeenLastCalledWith('vcodec', 'hevc', true);
+  });
+
   it('切换女优人数为单选，收起时显示当前选项', async () => {
     const { scroll, host, render } = await setup();
     const performerCounts = [

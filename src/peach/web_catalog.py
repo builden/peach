@@ -312,6 +312,12 @@ def release_year_filter(value, *, trash=False):
         '' if year == 'none' else year for year in years]
 
 
+def selected_video_codecs(args):
+    if args.get("state") == "trash":
+        return ()
+    return tuple(filter(None, (args.get("vcodec") or "").split(",")))
+
+
 def column_page(args):
     """列选项每次只取一页，搜索词与目录搜索独立。"""
     return (str(args.get('column_q') or '').strip(), max(0, int(args.get('column_offset') or 0)),
@@ -586,6 +592,9 @@ def catalog_filter(contract: WebContract, args):
     year_where, year_par = release_year_filter(args.get('year'), trash=trash)
     where += year_where
     par += year_par
+    if codecs := selected_video_codecs(args):
+        where.append("a.vcodec IN (SELECT value FROM json_each(?))")
+        par.append(json.dumps(codecs))
     if not trash and args.get("jav") == "1":
         # 只有番号形态还不够：JI-103 这类 creator clip 没有任何发行证据。
         where.append(JAV_ASSET_PREDICATE)
@@ -630,6 +639,14 @@ def orientation_member(args) -> Callable[[dict], bool] | None:
     if args.get("exclude_vertical") == "1":
         return lambda member: member.get("ctx_orient") != PORTRAIT
     return None
+
+
+def catalog_group_member(args) -> Callable[[dict], bool] | None:
+    orientation = orientation_member(args)
+    codecs = set(selected_video_codecs(args))
+    if codecs:
+        return lambda member: member.get("vcodec") in codecs and (orientation is None or orientation(member))
+    return orientation
 
 
 def seeded_order(seed) -> str:
@@ -707,7 +724,7 @@ def q_items(contract: WebContract, args, *, playback_queue=False, assignment=Fal
         cnt, total_bytes, work_total = (
             _catalog_totals(contract, where, par, args) if include_total else (None, None, None))
     attach_catalog_list_fields(contract, rows, assignment=assignment)
-    shown = orientation_member(args)
+    shown = catalog_group_member(args)
     attach_multipart_groups(contract, rows, shown)
     attach_edition_groups(contract, rows, shown)
     return {"total": cnt, "work_total": work_total, "bytes": total_bytes, "items": rows, "has_more": has_more}
@@ -1037,7 +1054,7 @@ def _catalog_group_rows(contract: WebContract) -> list[dict]:
 def _read_group_rows(contract: WebContract) -> list[dict]:
     with contract.read_connection() as connection:
         rows = [dict(row) for row in connection.execute(
-            "SELECT id,name,path,code,size,duration,width,height,ctx_orient,disposal,catalog_title,field_owners "
+            "SELECT id,name,path,code,size,duration,width,height,ctx_orient,vcodec,disposal,catalog_title,field_owners "
             "FROM asset "
             "WHERE medium='video' "
             "AND COALESCE(disposal,'')<>'vanished' AND NOT peach_is_local_extra(name,path) ORDER BY id",
@@ -1100,7 +1117,7 @@ def attach_edition_groups(contract: WebContract, rows,
 
     用户实测：`ABF-234` 与 `ABF-234 UN` 是两张并排的卡，`ABF-216` 也是。它们是同一部
     片的两个版次，占两个格子只是让人多滚一屏，还得自己认哪个是无码。
-    按画幅筛的列表里版本数与版本名只算同画幅的文件，口径同 `attach_multipart_groups`；
+    按画幅或视频编码筛的列表里，版本数与版本名只算符合条件的文件，口径同 `attach_multipart_groups`；
     只剩一个版本时 `count` 为 1，卡片不标版本数。`key` 与 `seed_id` 仍是整组的。
     """
     if not rows:
@@ -1208,9 +1225,7 @@ def attach_multipart_groups(contract: WebContract, rows,
                             shown: Callable[[dict], bool] | None = None) -> None:
     """Annotate list cards with one derived multipart release, without ledger writes.
 
-    按画幅筛的列表（`shown` 见 `orientation_member`）里，卷数、成员与合计只算同画幅的
-    那几卷：FC2-PPV-3189161 前三卷横屏、后两卷竖屏，竖屏带里的卡写「2 卷」和两卷的合计，
-    首页主网格（排除竖屏）写「3 卷」和三卷的合计。只剩一卷时 `count` 为 1，卡片按单卷画。
+    按画幅或视频编码筛时，卷数、成员与合计只算符合条件的卷。只剩一卷时 `count` 为 1，卡片按单卷画。
     `key` 与 `seed_id` 仍是整部作品的，折叠去重与分卷队列认同一部作品。
     """
     if not rows:
@@ -1405,7 +1420,7 @@ def q_item(contract: WebContract, aid):
     with contract.read_connection() as c:
         r = c.execute(
             "SELECT id,location,path,name,medium,catalog_title,original_title,creator,studio,code,"
-            "release_date,size,duration,width,height,field_owners,mutation_revision,"
+            "release_date,size,duration,width,height,vcodec,field_owners,mutation_revision,"
             "ctx_length,ctx_orient,snapshot_path,play_count,leave_ratio,feedback,disposal,disposal_reason,"
             "rating,o_count,play_seconds,max_reached,seek_count,region,"
             f"{effective_region_sql('asset')} AS effective_region,"
@@ -1872,6 +1887,14 @@ def _performer_count_facets(contract, connection, scope, scope_params, state, fi
     ]
 
 
+def _video_codec_facets(contract, connection, scope, scope_params, state, filters):
+    conditions, values = catalog_filter(contract, {**(filters or {}), "state": state, "vcodec": ""})
+    return [dict(row) for row in connection.execute(
+        "SELECT a.vcodec AS k,count(*) AS n FROM asset a "
+        "WHERE a.medium='video' AND a.vcodec<>'' " + scope
+        + "AND " + " AND ".join(conditions) + " GROUP BY k ORDER BY n DESC,k", [*scope_params, *values])]
+
+
 def _column_facets(contract, connection, scope, scope_params, column, column_query, column_offset, column_limit):
     """当前范围的分页列选项，按列保留计数、别名和身份展示字段。"""
     if column in CATALOG_DATE_COLUMNS:
@@ -1973,6 +1996,7 @@ def q_facets(
             out['years'] = _release_year_facets(contract, c, scope, scope_params, state, filters, asset_id)
             if state != 'trash' and asset_id is None:
                 out['performer_counts'] = _performer_count_facets(contract, c, scope, scope_params, state, filters)
+                out['video_codecs'] = _video_codec_facets(contract, c, scope, scope_params, state, filters)
         if filters is not None and asset_id is None:
             conditions, parameters = catalog_filter(contract, {**filters, "state": state})
             scope += "AND " + " AND ".join(conditions) + " "

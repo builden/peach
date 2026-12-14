@@ -34,6 +34,11 @@
 <langSet xml:lang="zh-Hans"><tig><term>影片</term></tig></langSet>
 <langSet xml:lang="en"><tig><term>Movie</term><termNote type="administrativeStatus">forbidden</termNote></tig></langSet>
 </termEntry>
+<termEntry id="concept.videoCodec" weblate-flags="terminology">
+<descrip>视频文件中视频流的编码格式，例如 H.264。</descrip>
+<langSet xml:lang="zh-Hans"><tig><term>视频编码</term></tig></langSet>
+<langSet xml:lang="en"><tig><term>Video codec</term></tig></langSet>
+</termEntry>
 <termEntry id="concept.file" weblate-flags="terminology">
 <descrip>磁盘或网盘上的一个具体文件。一部作品可以对应多个文件。</descrip>
 <langSet xml:lang="zh-Hans"><tig><term>文件</term></tig></langSet>

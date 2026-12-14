@@ -1,4 +1,4 @@
-<!-- translated-from: docs/zh-CN/dev/API.md sha256:b450c28db8ce -->
+<!-- translated-from: docs/zh-CN/dev/API.md sha256:2da784b4caff -->
 
 # API reference
 
@@ -76,7 +76,7 @@ The tables below list common endpoints by area, with a one-sentence purpose each
 | Method | Path | Purpose |
 | --- | --- | --- |
 | GET | `/api/items` | Collection list and statistics; supports all collection filter parameters |
-| GET | `/api/item` | Details of a single asset |
+| GET | `/api/item` | Details of a single asset. `vcodec` contains the detected source video codec name, or is empty when unavailable |
 | GET | `/api/facets` | Facet counts for the sidebar filters |
 | GET | `/api/parts`, `/api/editions` | Part groups and edition groups |
 | GET | `/api/libraries` | Library list: `id`, `name`, `icon`, `folders`, `metered`, and root identities |

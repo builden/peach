@@ -1,5 +1,5 @@
 export const CATALOG_SIDEBAR_FILTERS = [
-  'storage', 'duration', 'region', 'releaseYear', 'orientation', 'performerCount', 'creators',
+  'storage', 'duration', 'region', 'releaseYear', 'orientation', 'videoCodec', 'performerCount', 'creators',
   'contentTags', 'videoProperties', 'followingTags',
 ] as const;
 export const FOLLOW_SIDEBAR_FILTERS = ['storage', 'duration', 'contentTags'] as const;
@@ -23,6 +23,7 @@ export const SIDEBAR_FILTER_LABELS = {
   region: 'navigation:sidebarFilters.region',
   releaseYear: 'navigation:sidebarFilters.releaseYear',
   orientation: 'navigation:sidebarFilters.orientation',
+  videoCodec: 'navigation:sidebarFilters.videoCodec',
   performerCount: 'navigation:sidebarFilters.performerCount',
   creators: 'navigation:favoritesTabs.creators',
   contentTags: 'navigation:sidebarFilters.contentTags',

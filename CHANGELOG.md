@@ -18,6 +18,7 @@ Entries are written for users to scan: one sentence each, saying where something
 
 ### Added / 新增
 
+- **Library**: Filter by video codec in the sidebar and see the codec next to the date in video details. / **馆藏**：可在左侧按视频编码筛选馆藏，详情页的日期旁也会显示编码。
 - **Library**: Filter the collection by the number of credited actresses in the sidebar. / **馆藏**：可在左侧按已登记的女优人数筛选作品。
 
 ## [0.65.0] - 2026-12-06

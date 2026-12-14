@@ -31,6 +31,12 @@ export const orientLabel = (value: string | null | undefined): string => {
   return id;
 };
 
+export function videoCodecLabel(codec: string): string {
+  if (codec === 'h264') return 'H.264';
+  if (codec === 'hevc') return 'H.265 (HEVC)';
+  return codec.toUpperCase();
+}
+
 /** 不带专名的通用链接名 id 与文案 key。 */
 const LINK_LABELS: Record<string, string> = {
   'official-site': 'shell:sourceLink.officialSite',
