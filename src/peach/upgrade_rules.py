@@ -17,7 +17,8 @@ WESTERN_SCENE_MISSES = 1
 PRESTIGE_SKU_MISSES = 1
 #: 文件名番号判据放宽后（如 TMA 的 `T28-612`），账本里还没番号、按现行规则认得出的影片撤掉处理检查点重新处理。
 #: 3：CDRP 的两位序号和 S2MBD 的数字厂牌段（#788、#789）。
-FILENAME_CODES = 3
+#: 4：番号前的方括号 LTX 版次。
+FILENAME_CODES = 4
 #: 核查差异按确定判据结算（ADR-0139）。判据改了就加一，升级时对存量候选再结算一遍。
 VERIFICATION_SETTLEMENT = 1
 # 旧队列保持撤下状态；新规则单独记录已取得的 SAR 测量。
