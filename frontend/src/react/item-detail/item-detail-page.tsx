@@ -22,6 +22,7 @@ import { confirmModal } from '@peach/legacy/ui';
 import { apiGet, apiSend } from '../../api';
 import { codedText } from '../../core/server-text';
 import { videoCodecLabel } from '../../core/stored-values';
+import { useVideoExport } from './video-export';
 import { EDITION_TONE, javTitleParts } from '../../core/jav-title';
 import { entityDisplayName } from '../../core/entity-names';
 import { WhoLabel } from '../components/card-meta';
@@ -468,10 +469,12 @@ function Side({ item, queue, write, helpers, actions }: {
   const online = item.location === 'online';
   const busy = write.busyAttrs;
   const [reasonOpen, setReasonOpen] = useState(false);
+  const videoExport = useVideoExport(item, actions.toast);
   return (
     <div data-stage-side="" data-item-side="">
       <div data-stage-side-content="">
         <ItemTitle item={item} queue={queue} helpers={helpers} actions={actions} onStatus={write.setSourceState}
+          sourceAction={videoExport.button}
           deleteAction={<button type="button" data-item-delete="" data-kind="dispose" data-fb="dispose"
             aria-label={t(item.disposal === 'trash' ? 'catalog:mediaActions.restore' : 'catalog:shared.moveToTrash')}
             title={t(item.disposal === 'trash' ? 'catalog:mediaActions.restore' : 'catalog:shared.moveToTrash')}
@@ -496,6 +499,8 @@ function Side({ item, queue, write, helpers, actions }: {
             </button>
           ) : null}
         </div>
+        {videoExport.receipt}
+        {videoExport.form}
         {(item.medium || 'video') === 'video' && !online && !String(item.name || '').toLowerCase().endsWith('.iso')
           ? <ExternalPlayback key={item.id} id={item.id} networkOnly={item.network_playback_only} onOpened={() => actions.toast(t('catalog:detailGate.externalPlayerRequested'))} /> : null}
         <Identity item={item} helpers={helpers} actions={actions} />
@@ -537,10 +542,11 @@ function Side({ item, queue, write, helpers, actions }: {
   );
 }
 
-function ItemTitle({ item, queue, helpers, actions, onStatus, deleteAction }: {
+function ItemTitle({ item, queue, helpers, actions, onStatus, deleteAction, sourceAction }: {
   item: DetailItem; queue: DetailQueue | null; helpers: ItemDetailHelpers; actions: ItemDetailActions;
   onStatus(text: string): void;
   deleteAction: ReactNode;
+  sourceAction: ReactNode;
 }) {
   const html = helpers.badgeHtml(item.location || '', item.cost || '', 'srcbig') + helpers.titleHtml(item) + partLabelHtml(item, queue);
   return (
@@ -552,6 +558,7 @@ function ItemTitle({ item, queue, helpers, actions, onStatus, deleteAction }: {
             </span>
           ) : null}
           {item.location === 'online' ? null : <SourceTools id={item.id} code={item.code || ''} actions={actions} onStatus={onStatus} />}
+          {sourceAction}
           {!item.disposal && (item.medium || 'video') === 'video' ? <LibraryAIPanel key={item.id} id={item.id} code={item.code}
             cover={coverUrl(item, 2)} onSaved={() => { void queryClient.invalidateQueries({ queryKey: itemKey(item.id) }); }} /> : null}
           <ItemEditButton item={item} helpers={helpers} onSaved={(saved) => {

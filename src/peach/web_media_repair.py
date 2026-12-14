@@ -224,21 +224,6 @@ def _reference_candidates(contract, asset_id: int, raw: str) -> list[str]:
     return [row["path"] for row in rows]
 
 
-def _record_replacement(contract, asset_id: int, source: Path, ffprobe: Path) -> None:
-    """文件换了，账本跟着换：重新探时长与画面，大小和时间照扫描的口径刷新。
-
-    115 的 SHA1 是按旧内容算的，留着会让查重把它和别的文件认成同一份，所以清掉等下次同步。
-    """
-    stat = media_io.file_stat(source)
-    measured = media_probe.measure(str(ffprobe), asset_id, str(source))
-    with contract.write_transaction() as connection:
-        connection.execute(media_probe.UPDATE, measured)
-        connection.execute(
-            "UPDATE asset SET size=?,mtime=?,hash=NULL,hash_kind=NULL WHERE id=?",
-            (stat.st_size, time.strftime("%Y-%m-%d", time.localtime(stat.st_mtime)), asset_id))
-    contract.cache_bust()
-
-
 def _recover(contract, worker: media_io.MountWorker, asset_id: int, raw: str,
              tools: tuple[Path, Path, Path]) -> bool:
     from .smb_media import resolve
@@ -261,7 +246,7 @@ def _recover(contract, worker: media_io.MountWorker, asset_id: int, raw: str,
         from .task_control import committing
         with committing():
             worker.call('swap', str(source), staged)
-            _record_replacement(contract, asset_id, source, ffprobe)
+            media_probe.record_replacement(contract, asset_id, source, ffprobe)
     except (RepairUnavailable, OSError, subprocess.SubprocessError):
         return False
     finally:

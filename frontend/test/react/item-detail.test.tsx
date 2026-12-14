@@ -14,6 +14,7 @@ import {
   type DetailItem, type DetailQueue, type ItemDetailActions, type ItemDetailHelpers, type ItemDetailProps, type QueueItem,
 } from '../../src/react/item-detail/item-detail';
 import { ItemDetailPage } from '../../src/react/item-detail/item-detail-page';
+import { canExportVideo } from '../../src/react/item-detail/video-export';
 import { tagLabel } from '../../src/core/tags';
 import { queryClient } from '../../src/react/query';
 import { click, mount, pending, settle, type } from './render';
@@ -26,6 +27,14 @@ const item = (id: number, extra: Partial<DetailItem> = {}): DetailItem => ({
   performers: ['七海ひな'], tags: [{ k: '剧情' }, { k: '高画质' }], ...extra,
 } as DetailItem);
 const row = (id: number, extra: Partial<QueueItem> = {}) => ({ id, name: `sample_${id}.mp4`, ...extra } as QueueItem);
+
+it('只有已识别为其他编码的本地视频显示转码入口', () => {
+  expect(canExportVideo(item(1, { vcodec: 'h264' }))).toBe(true);
+  for (const vcodec of ['hevc', 'h265', 'H.265', '']) {
+    expect(canExportVideo(item(1, { vcodec }))).toBe(false);
+  }
+  expect(canExportVideo(item(1, { vcodec: 'h264', location: 'online' }))).toBe(false);
+});
 const queue = (kind: DetailQueue['kind'], ids: number[], extra: Partial<DetailQueue> = {}): DetailQueue =>
   ({ kind, seedId: ids[0], title: '标题', items: ids.map((id) => row(id)), ...extra });
 

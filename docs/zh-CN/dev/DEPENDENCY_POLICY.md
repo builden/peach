@@ -58,6 +58,7 @@ Peach 以 AGPL-3.0-or-later 发布。现行做法：
 | 本地下载 | qBittorrent WebAPI v2，直接用 HTTPX 调用 | 路径映射与落地登记 |
 | 资源索引 | torznab 的解析器；种子用 bencode2 | 请求预算、响应上限、排序与候选数量 |
 | 媒体探测与转码 | FFmpeg、ffprobe（随包版本由固定源码构建） | 兼容判定、硬件后端选择与回退、缓存 |
+| macOS 视频导出 | HandBrakeCLI 1.11.2（本机安装） | VideoToolbox 选档、进度、产物验证与原片替换 |
 | 缺索引 MP4 恢复 | untrunc | 参照文件选择、验收与替换 |
 | MKV 与 HLS 解析 | ebmlite；HLS 清单用 m3u8 | 读取上限、缓存身份与失败保留 |
 | 播放器 | Video.js（含 hls.js、dash.js） | 片源授权、时长口径、回退顺序、字幕菜单、统计 |

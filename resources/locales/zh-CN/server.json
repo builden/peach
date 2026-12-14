@@ -3142,6 +3142,24 @@
       "checkStopped": "链接检查已停止",
       "pruneStopped": "链接清理已停止"
     },
+    "videoExport": {
+      "invalidVideo": "无法读取完整的视频规格。",
+      "nameBusy": "下载目录里有太多同名导出文件。",
+      "sourceUnavailable": "源视频在这台 Mac 上不可读取。",
+      "alreadyHevc": "源视频已经使用 H.265 编码。",
+      "probeMissing": "缺少 ffprobe，无法读取视频规格。",
+      "encoderMissing": "这台 Mac 上找不到 HandBrakeCLI。",
+      "invalidPreset": "请选择自动、1080p 或 4K。",
+      "busy": "已有一个视频任务在处理，请等它结束。",
+      "cancelled": "已取消转码。",
+      "encodeFailed": "VideoToolbox 编码失败。",
+      "outputInvalid": "生成文件的编码、尺寸或时长不符合要求。",
+      "sourceChanged": "源文件在处理期间发生变化，请重新生成压缩版。",
+      "writerRequired": "当前设备的数据库处于只读状态，无法替换原文件或刷新规格。",
+      "cannotReplace": "压缩版不满足原路径替换条件。",
+      "outputChanged": "压缩版已移动或变化，请重新生成。",
+      "invalidAction": "无法执行此转码操作。"
+    },
     "webMediaRepair": {
       "repairStopped": "媒体修复已停止",
       "scanStopped": "媒体检查已停止"

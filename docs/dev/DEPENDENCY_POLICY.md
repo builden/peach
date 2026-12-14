@@ -1,4 +1,4 @@
-<!-- translated-from: docs/zh-CN/dev/DEPENDENCY_POLICY.md sha256:ac2fd668a741 -->
+<!-- translated-from: docs/zh-CN/dev/DEPENDENCY_POLICY.md sha256:84d34124be62 -->
 
 # Dependency and reuse policy
 
@@ -60,6 +60,7 @@ Each row of the table below is one capability. New code must use the implementat
 | Local downloads | qBittorrent WebAPI v2, called directly with HTTPX | Path mapping and registering landed files |
 | Resource indexes | torznab parser; bencode2 for torrents | Request budget, response limits, sorting, and number of candidates |
 | Media probing and transcoding | FFmpeg, ffprobe (the bundled version is built from pinned source) | Compatibility checks, hardware backend selection and fallback, caching |
+| macOS video export | HandBrakeCLI 1.11.2 (installed locally) | VideoToolbox preset selection, progress, output validation, and source replacement |
 | Recovering MP4s with missing indexes | untrunc | Choosing the reference file, acceptance, and replacement |
 | MKV and HLS parsing | ebmlite; m3u8 for HLS playlists | Read limits, cache identity, and keeping failures |
 | Player | Video.js (with hls.js and dash.js) | Source authorization, duration semantics, fallback order, subtitle menu, statistics |

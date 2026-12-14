@@ -113,6 +113,7 @@ from .web_follow import (
 from .web_links import w_links, w_links_check, w_links_prune
 from .web_library_processing import q_library_processing, q_library_processing_issues, w_library_processing
 from .web_media_repair import q_media_repair, w_media_repair
+from .video_exports import q_video_export, w_video_export, w_video_export_replace
 from .web_organize import (
     q_organize, q_organize_example, w_organize_apply, w_organize_preview, w_organize_rollback,
 )
@@ -394,6 +395,7 @@ def _post_face_models(contract, _body):
 GET_HANDLERS = {
     "/api/tag-management": q_tag_management,
     "/api/media-processing": q_media_processing,
+    "/api/video-export": q_video_export,
     "/api/folders": q_folders,
     "/api/media-directory": q_media_directory,
     "/api/media-directory/trash": q_file_browser_trash,
@@ -484,6 +486,8 @@ POST_HANDLERS = {
     "/api/tag-management": w_tag_management,
     "/api/tag-management/preview": w_tag_preview,
     "/api/media-processing": w_media_processing,
+    "/api/video-export": w_video_export,
+    "/api/video-export/replace": w_video_export_replace,
     "/api/folders/preview": w_folder_preview,
     "/api/folders/rule": w_folder_rule,
     "/api/downloads": w_download_submit,
@@ -573,6 +577,7 @@ READ_ONLY_POST_ROUTES = frozenset({
     "/api/catalog-membership/preview",
     "/api/tag-management/preview",
     "/api/media-processing",
+    "/api/video-export",
     "/api/folders/preview",
     "/api/custom-metadata",
     "/api/scraping/settings", "/api/scraping/check",

@@ -827,7 +827,8 @@ def _conflict(error: TaskRunConflict) -> JSONResponse:
 #: 走通用契约入口、却是运行 Peach 那台电脑的配置：生成预览与编解码方式、时间轴缩略图档位。
 #: 只有配置页读写它们，读写都按 `/api/configuration/*` 的本机判据放行，非本机一律 403。
 #: 判据由组装点 `api.create_app` 挂在 `app.state.local_only`：路由模块之间只许依赖 `routes_auth`。
-LOCAL_ONLY_ROUTES = frozenset({"/api/media-processing", "/api/thumbnail-jobs"})
+LOCAL_ONLY_ROUTES = frozenset({"/api/media-processing", "/api/thumbnail-jobs",
+                               "/api/video-export", "/api/video-export/replace"})
 
 
 def _json(payload) -> Response:

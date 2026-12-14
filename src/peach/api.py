@@ -810,6 +810,8 @@ def create_app(
         settings.snapshot_root,
     )
     media_engine = MediaEngine(repository, filesystem)
+    from .video_exports import VideoExports
+    contract.video_exports = VideoExports(contract, media_engine, resolver, can_write=lambda: _writer(sync))
     preview_service = PreviewService(
         repository, resolver, settings.snapshot_root, settings.poster_root,
         settings.avatar_root, settings.logo_root,
@@ -999,6 +1001,7 @@ def create_app(
             push_discovery.stop()
             await asyncio.to_thread(jav_browser.stop)
             downloads.stop()
+            await asyncio.to_thread(contract.video_exports.stop)
             mount_reachability.stop()
             await asyncio.to_thread(network_reachability.stop)
             await _stop_warmup(aggregate_warmup)

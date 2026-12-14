@@ -18,6 +18,7 @@ Entries are written for users to scan: one sentence each, saying where something
 
 ### Added / 新增
 
+- **Library**: Export a smaller H.265 video with Mac hardware encoding, then replace the original with a backup from the video details page. / **馆藏**：可用 Mac 硬件生成 H.265 压缩版，并从详情页备份和替换原片。
 - **Library**: Filter by video codec in the sidebar and see the codec next to the date in video details. / **馆藏**：可在左侧按视频编码筛选馆藏，详情页的日期旁也会显示编码。
 - **Library**: Filter the collection by the number of credited actresses in the sidebar. / **馆藏**：可在左侧按已登记的女优人数筛选作品。
 
