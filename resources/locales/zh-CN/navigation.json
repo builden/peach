@@ -107,6 +107,7 @@
     "region": "产地",
     "releaseYear": "发行年份",
     "storage": "来源",
+    "videoCodec": "视频编码",
     "videoProperties": "影片属性"
   },
   "sidebarWidth": {

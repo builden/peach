@@ -18,7 +18,7 @@ import { selectCardRectangle, selectionState, setSelectMode, toggleSelection } f
 import { javDisplayName, javTitleHtml } from '../core/jav-title';
 import { tagLabel } from '../core/tags';
 import { errorMessage } from '../api';
-import { PORTRAIT } from '../core/stored-values';
+import { PORTRAIT, videoCodecLabel } from '../core/stored-values';
 import { loadStage, stageApi } from '../react/application-residents';
 import { currentBarsContext, entityPageEntry, entityState, openEntity, pushEntityPage, routeEntityPage, sortKeys } from './entity.js';
 import { applicationEffects } from './effects';
@@ -149,7 +149,7 @@ export async function getBarsData(context){
   if(context.type==='home'&&state.state)facetParams.set('state',state.state);
   if(context.type!=='item'){
     const filters=entityState.activeFilterState();
-    ['loc','creator','performer','performer_count','studio','tag','tag_match','len','dur_min','dur_max','orient','region','year','q','thumb','folder','folder_recursive','translation_missing','column_filters',...CATALOG_ANY_KEYS].forEach(key=>{
+    ['loc','creator','performer','performer_count','studio','tag','tag_match','len','dur_min','dur_max','orient','region','year','vcodec','q','thumb','folder','folder_recursive','translation_missing','column_filters',...CATALOG_ANY_KEYS].forEach(key=>{
       if(filters[key])facetParams.set(key,filters[key]);
     });
   }
@@ -274,7 +274,7 @@ export function catalogFilterActions(){
     }),
     clearFilter:key=>commitContextFilter(filters=>{filters[key]=''}),
     clearAll:()=>commitContextFilter(filters=>{
-      for(const key of ['tag','creator','performer','performer_count','studio','owner','column_filters',...CATALOG_ANY_KEYS])filters[key]='';
+      for(const key of ['tag','creator','performer','performer_count','studio','owner','vcodec','column_filters',...CATALOG_ANY_KEYS])filters[key]='';
     }),
     setSort:(sort,dir)=>{
       state.sort=sort;state.dir=dir;notifyShell();replaceCatalogAddress();
@@ -443,6 +443,8 @@ export function comboItems(filters){
   if(filters.studio)items.push({kind:'clear',key:'studio',value:filters.studio,label:`${catalogState.COMBO_LABELS.studio} ${filters.studio}`});
   if(filters.owner==='none')items.push({kind:'clear',key:'owner',label:tr('shell:catalogFilter.uncreditedChip', { label: catalogState.COMBO_LABELS.owner })});
   if(filters.year)items.push({kind:'clear',key:'year',label:tr('shell:catalogFilter.yearChip', { years: joinList(filters.year.split(',').map(year=>year==='none'?tr('shell:catalogFilter.unknownYear'):year)) })});
+  if(filters.vcodec&&filters.state!=='trash')items.push({kind:'clear',key:'vcodec',
+    label:tr(SIDEBAR_FILTER_LABELS.videoCodec)+' '+joinList(filters.vcodec.split(',').filter(Boolean).map(videoCodecLabel))});
   for(const field of CATALOG_ANY_FIELDS){
     const key=field+'_any';
     if(!filters[key])continue;

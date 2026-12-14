@@ -635,15 +635,18 @@ async function typeText(field: HTMLTextAreaElement | null, value: string) {
 }
 
 describe('侧栏怎么读', () => {
-  it('评分夹在标题与规格行之间，当前那一颗的读屏名说的是撤销；规格行每项前面是图标', async () => {
+  it('评分夹在标题与规格行之间，编码和其他规格一样带图标，排在发行日期后', async () => {
     serve();
-    const { host } = await show(item(1, { width: 1920, height: 1080, release_date: '2026-08-01' }));
+    const { host } = await show(item(1, { width: 1920, height: 1080, release_date: '2026-08-01', vcodec: 'h264' }));
     const rating = host.querySelector('#detailRating');
     expect(before(host.querySelector('[data-detail-title]'), rating)).toBe(true);
     expect(before(rating, host.querySelector('[data-stage-meta]'))).toBe(true);
     expect(host.querySelector('[data-rate="3"]')?.getAttribute('aria-label')).toBe('取消评分（当前 3 星）');
     expect(host.querySelector('[data-rate="4"]')?.getAttribute('aria-label')).toBe('评为 4 星');
-    expect([...host.querySelectorAll('[data-stage-meta] [data-spec-item]')].map(glyph)).toEqual(['#i-monitor', '#i-hard-drive', '#i-calendar']);
+    expect([...host.querySelectorAll('[data-stage-meta] [data-spec-item]')].map(glyph))
+      .toEqual(['#i-monitor', '#i-hard-drive', '#i-calendar', '#i-film']);
+    expect([...host.querySelector('[data-stage-meta]')!.children].slice(-2).map(node => node.textContent))
+      .toEqual(['2026-08-01', 'H.264']);
     expect(host.querySelector('[data-stage-meta]')?.textContent).not.toContain('发行');
     expect(host.querySelector('#ratioTxt')?.textContent).toBe('0%');
   });

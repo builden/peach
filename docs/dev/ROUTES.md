@@ -1,4 +1,4 @@
-<!-- translated-from: docs/zh-CN/dev/ROUTES.md sha256:38fc063dece7 -->
+<!-- translated-from: docs/zh-CN/dev/ROUTES.md sha256:f284bbd01b24 -->
 
 # Page addresses
 
@@ -71,6 +71,7 @@ Filtering, sorting, and scope on list pages are all written in the address, so o
 | Collection | `library` | Persistent library ID; an unknown ID returns empty results |
 | Collection | `year` | Release year; comma-separated for multiple values (`year=2024,2023`); `year=none` is unknown year. Based on release date, not the date added |
 | Collection, profile works | `performer_count` | The Actress count filter in the sidebar. `one` matches one credited actress and `multiple` matches two or more. Omit it to include works with any number of credits, including none. Counts update with the other active filters |
+| Collection, profile works | `vcodec` | The Video codec filter in the sidebar. Use detected codec names separated by commas (`vcodec=h264,hevc`). Omit it to include videos whose codec is unknown |
 | JAV Discover | `scope` | `library` shows the collection; `external` shows external discoveries |
 | JAV Discover, new releases | `code`, `column_filters` | Filter the current results by code and column header conditions; `column_filters.taste.range` is a 0–1 range of taste scores |
 | JAV Discover | `q`, `tag`, `sort`, `dir` | Search terms, tags, sort key, and direction |

@@ -195,7 +195,7 @@ function countsOf(latest: SidebarFacets | null): Map<string, number> | null {
   if (!latest) return null;
   const counts = new Map<string, number>();
   const rows: [string, SidebarChip[]][] = [['loc', latest.locations], ['orient', latest.orientations],
-    ['region', latest.regions], ['year', latest.years || []], ['performer_count', latest.performerCounts],
+    ['region', latest.regions], ['year', latest.years || []], ['vcodec', latest.videoCodecs], ['performer_count', latest.performerCounts],
     ['creator', latest.creators], ['tag', latest.tags], ['tag', latest.tech]];
   for (const [key, chips] of rows) for (const chip of chips) counts.set(`${key}\n${chip.value}`, chip.n ?? 0);
   return counts;
@@ -305,6 +305,7 @@ function catalogGroups(
     region: spec(t(SIDEBAR_FILTER_LABELS.region), 'general', facets.regions, 'region', true),
     releaseYear: spec(t(SIDEBAR_FILTER_LABELS.releaseYear), 'meta', facets.years || [], 'year', true),
     orientation: spec(t(SIDEBAR_FILTER_LABELS.orientation), 'meta', facets.orientations, 'orient', false),
+    videoCodec: filters.state === 'trash' ? null : spec(t(SIDEBAR_FILTER_LABELS.videoCodec), 'meta', facets.videoCodecs, 'vcodec', true),
     performerCount: filters.state === 'trash' || !facets.performerCounts.length ? null : {
       kind: 'meta', active: !!performerCount, summary: performerCount?.label,
       body: <ChipList rows={facets.performerCounts}

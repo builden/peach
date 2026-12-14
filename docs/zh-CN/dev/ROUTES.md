@@ -69,6 +69,7 @@
 | 馆藏 | `library` | 持久的媒体库 ID；未知 ID 得到空结果 |
 | 馆藏 | `year` | 发行年份，逗号分隔可多选（`year=2024,2023`）；`year=none` 是未知年份。按发行日期算，不按入库日期 |
 | 馆藏、资料页作品区 | `performer_count` | 左侧「女优人数」筛选。`one` 为已登记 1 位，`multiple` 为已登记 2 位及以上。不限时省略此参数，包括未登记女优的作品。各档数量随其他筛选条件更新 |
+| 馆藏、资料页作品区 | `vcodec` | 左侧「视频编码」筛选。使用已探测的编码名，逗号分隔可多选（`vcodec=h264,hevc`）。省略时包含未探测出编码的视频 |
 | JAV 探索 | `scope` | `library` 看馆藏，`external` 看外部发现 |
 | JAV 探索、新作 | `code`、`column_filters` | 按番号与表头条件筛选当前结果；`column_filters.taste.range` 是 0–1 的口味分区间 |
 | JAV 探索 | `q`、`tag`、`sort`、`dir` | 搜索词、标签、排序键与方向 |

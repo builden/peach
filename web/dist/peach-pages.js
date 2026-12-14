@@ -2,7 +2,7 @@
 (function() {
 	try {
 		var e = typeof globalThis < "u" ? globalThis : typeof window < "u" ? window : typeof global < "u" ? global : typeof self < "u" ? self : {}, t = new e.Error().stack;
-		t && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[t] = "c6d9ece9-35d6-4ff2-9110-0c72de4422aa", e._sentryDebugIdIdentifier = "sentry-dbid-c6d9ece9-35d6-4ff2-9110-0c72de4422aa");
+		t && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[t] = "414e4e1d-4629-40c7-9f38-1d32748510ca", e._sentryDebugIdIdentifier = "sentry-dbid-414e4e1d-4629-40c7-9f38-1d32748510ca");
 	} catch {}
 })();
 var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescriptor, r = Object.getOwnPropertyNames, i = Object.getPrototypeOf, a = Object.prototype.hasOwnProperty, o = (e, t, n) => () => {
@@ -5785,6 +5785,7 @@ var We = "peach.settings.v1", Ge = {
 		region: "Region",
 		releaseYear: "Release year",
 		storage: "Storage",
+		videoCodec: "Video codec",
 		videoProperties: "Video properties"
 	},
 	sidebarWidth: {
@@ -14304,6 +14305,7 @@ var We = "peach.settings.v1", Ge = {
 		region: "产地",
 		releaseYear: "发行年份",
 		storage: "来源",
+		videoCodec: "视频编码",
 		videoProperties: "影片属性"
 	},
 	sidebarWidth: {
@@ -48835,6 +48837,7 @@ var Mx = [
 	"region",
 	"releaseYear",
 	"orientation",
+	"videoCodec",
 	"performerCount",
 	"creators",
 	"contentTags",
@@ -63338,4 +63341,4 @@ Rt(), bR();
 var SR = document.getElementById("peach-page"), CR = SR ? xR[SR.dataset.page ?? ""] : void 0;
 SR && CR && (0, qt.createRoot)(SR).render(/* @__PURE__ */ (0, G.jsx)(X8, { children: /* @__PURE__ */ (0, G.jsx)(CR, { data: { ...SR.dataset } }) }));
 
-//# debugId=c6d9ece9-35d6-4ff2-9110-0c72de4422aa
+//# debugId=414e4e1d-4629-40c7-9f38-1d32748510ca
