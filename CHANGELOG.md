@@ -16,6 +16,10 @@ Entries are written for users to scan: one sentence each, saying where something
 
 ## [Unreleased]
 
+### Added / 新增
+
+- **Playback**: Locate the source file using the folder icon beside Open on the video details page. / **播放**：视频详情页的「打开」旁新增文件夹按钮，可定位源文件。
+
 ## [0.65.0] - 2026-12-06
 
 ### Added / 新增

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { RiFolderOpenLine } from '@remixicon/react';
 import { Button } from '@/components/base/buttons/button';
 import { Input } from '@/components/base/input/input';
 import { apiGet, apiSend } from '../../api';
@@ -38,7 +39,9 @@ function savedTarget() {
   catch { return 'local:default' }
 }
 
-export function ExternalPlayback({ id, networkOnly = false, onOpened }: { id: number; networkOnly?: boolean; onOpened?(): void }) {
+export function ExternalPlayback({ id, networkOnly = false, onOpened, onReveal }: {
+  id: number; networkOnly?: boolean; onOpened?(): void; onReveal?(id: number): Promise<string>;
+}) {
   const [players, setPlayers] = useState<LocalPlayer[] | null>(null);
   const [player, setPlayer] = useState(savedTarget);
   const [links, setLinks] = useState<{ url: string; playlist: string } | null>(null);
@@ -108,7 +111,12 @@ export function ExternalPlayback({ id, networkOnly = false, onOpened }: { id: nu
           try { localStorage.setItem(TARGET_KEY, value) } catch { /* 浏览器未允许保存偏好。 */ }
         }} />
       <Button variant="secondary" aria-label={t('catalog:externalPlayback.openInPlayer')} disabled={players === null}
+        aria-disabled={!!action.busy || undefined}
         {...busyProps(action.busy === 'open')} onClick={open}>{t('catalog:shared.open')}</Button>
+      {onReveal ? <Button variant="secondary" iconOnly leadingIcon={RiFolderOpenLine}
+        aria-label={t('catalog:detailSource.reveal')} title={t('catalog:detailSource.revealTip')}
+        aria-disabled={!!action.busy || undefined} {...busyProps(action.busy === 'reveal')}
+        onClick={() => void action.run('reveal', () => onReveal(id), action.setError)} /> : null}
     </div>
     {action.error || loadError ? <ErrorText>{action.error || loadError}</ErrorText> : null}
     {loadError ? <Button variant="secondary" disabled={!!action.busy}
