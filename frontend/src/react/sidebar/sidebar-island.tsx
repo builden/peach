@@ -182,6 +182,7 @@ interface GroupSpec {
   kind: string;
   body: ReactNode;
   active: boolean;
+  summary?: string;
   action?: ReactNode;
   deferBody?: boolean;
 }
@@ -194,7 +195,8 @@ function countsOf(latest: SidebarFacets | null): Map<string, number> | null {
   if (!latest) return null;
   const counts = new Map<string, number>();
   const rows: [string, SidebarChip[]][] = [['loc', latest.locations], ['orient', latest.orientations],
-    ['region', latest.regions], ['year', latest.years || []], ['creator', latest.creators], ['tag', latest.tags], ['tag', latest.tech]];
+    ['region', latest.regions], ['year', latest.years || []], ['performer_count', latest.performerCounts],
+    ['creator', latest.creators], ['tag', latest.tags], ['tag', latest.tech]];
   for (const [key, chips] of rows) for (const chip of chips) counts.set(`${key}\n${chip.value}`, chip.n ?? 0);
   return counts;
 }
@@ -254,7 +256,7 @@ function Groups({ host: at, content, filters, latest, columns }: {
         style={{ '--navigation-picked-offset': reorder.picked?.key === id ? `${reorder.picked.offset}px` : undefined,
           '--sidebar-nudge': `${distance}px`, '--sidebar-delay': `${delay}ms` } as CSSProperties}
         {...(sortable ? reorder.bindings(id, undefined, '[data-sidebar-toggle]') : undefined)}>
-        <Group title={title} copyKey={labelKey.replace(':', '.')} kind={group.kind} active={group.active}
+        <Group title={title} copyKey={labelKey.replace(':', '.')} kind={group.kind} active={group.active} summary={group.summary}
           index={index} epoch={key} deferBody={group.deferBody} sortable={sortable}>
           {group.body}
         </Group>
@@ -289,6 +291,7 @@ function catalogGroups(
         selected={selected} counts={counts} host={at} expandable={more !== 'tech'} />,
     };
   };
+  const performerCount = facets.performerCounts.find(row => row.value && row.value === filters.performer_count);
   return {
     storage: { kind: 'src',
       active: facets.locations.some(row => selectedValues(filters, 'loc').includes(row.value)),
@@ -302,6 +305,11 @@ function catalogGroups(
     region: spec(t(SIDEBAR_FILTER_LABELS.region), 'general', facets.regions, 'region', true),
     releaseYear: spec(t(SIDEBAR_FILTER_LABELS.releaseYear), 'meta', facets.years || [], 'year', true),
     orientation: spec(t(SIDEBAR_FILTER_LABELS.orientation), 'meta', facets.orientations, 'orient', false),
+    performerCount: filters.state === 'trash' || !facets.performerCounts.length ? null : {
+      kind: 'meta', active: !!performerCount, summary: performerCount?.label,
+      body: <ChipList rows={facets.performerCounts}
+        filterKey="performer_count" multi={false} selected={[performerCount?.value ?? '']} counts={counts} host={at} />,
+    },
     creators: spec(t(SIDEBAR_FILTER_LABELS.creators), 'artist', facets.creators, 'creator', false, 'creator'),
     contentTags: spec(t(SIDEBAR_FILTER_LABELS.contentTags), 'general', facets.tags, 'tag', false, 'tag'),
     videoProperties: spec(t(SIDEBAR_FILTER_LABELS.videoProperties), 'meta', facets.tech, 'tag', false, 'tech'),
@@ -344,9 +352,9 @@ function wantOpen(title: string, active: boolean): boolean {
   return saved !== null ? saved === 'open' : active;
 }
 
-function Group({ title, copyKey, kind, active, index, epoch, children, deferBody, sortable }: {
+function Group({ title, copyKey, kind, active, summary, index, epoch, children, deferBody, sortable }: {
   title: string; copyKey: string; kind: string; active: boolean; index: number; epoch: string;
-  children: ReactNode; deferBody?: boolean; sortable: boolean;
+  children: ReactNode; summary?: string; deferBody?: boolean; sortable: boolean;
 }) {
   const details = useRef<HTMLDetailsElement | null>(null);
   const body = useRef<HTMLDivElement | null>(null);
@@ -381,6 +389,7 @@ function Group({ title, copyKey, kind, active, index, epoch, children, deferBody
       <summary role="button" data-sidebar-toggle="" aria-expanded={open} aria-controls={collapseId}
         aria-keyshortcuts={sortable ? 'Alt+ArrowUp Alt+ArrowDown' : undefined} onClick={toggle}>
         <Icon name="chevron-right" /><span data-copy-key={copyKey}>{title}</span>
+        {!open && summary ? <span data-sidebar-filter-summary="" title={summary}>{summary}</span> : null}
       </summary>
       <div ref={body} data-sidebar-collapse="" id={collapseId} inert={!open}>
         <div data-sidebar-collapse-body="">

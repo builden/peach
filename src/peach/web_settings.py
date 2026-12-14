@@ -97,7 +97,8 @@ class SettingsContract(Protocol):
 
 DEFAULT_MANAGE_ORDER = ('stats', 'taste', 'cleanup', 'follow', 'activity', 'configuration')
 SIDEBAR_FILTER_CHOICES = {
-    'catalog': ('storage', 'duration', 'region', 'releaseYear', 'orientation', 'creators', 'contentTags', 'videoProperties',
+    'catalog': ('storage', 'duration', 'region', 'releaseYear', 'orientation', 'performerCount', 'creators',
+                'contentTags', 'videoProperties',
                 'followingTags', 'rating', 'resolution', 'size', 'release'),
     'follow': ('storage', 'duration', 'contentTags'),
 }

@@ -41,6 +41,7 @@ import { wallAddress } from '../react/video-wall/wall-route';
 import { restoringPage } from '../history/page-navigation';
 import { joinList, t as tr } from '../i18n';
 import { confirmBody } from '../react/components/bulk-action';
+import { PERFORMER_COUNT_OPTIONS, SIDEBAR_FILTER_LABELS } from '../sidebar-filters';
 export const catalogState = { homeHasFeed: undefined, barsRequestSeq: undefined, barsPendingSeq: undefined, barsRendered: undefined, catalogFilterProps: undefined, catalogFilterMounting: undefined, lastCount: undefined, catalogTagRows: undefined, catalogTopsPages: undefined, initialParams: undefined, resolveSort: undefined, initialCatalogUrl: undefined, initialParam: undefined, HOME_QUERY_KEYS: undefined, searchValueSnapshot: undefined, cancelSearchDissolve: undefined, rememberSearchValue: undefined, clearSearchField: undefined, mixRelatedCache: undefined, reduceMotion: undefined, tagList: undefined, tagPressed: undefined, withTagToggled: undefined, gridHelpers: undefined, gridActions: undefined, topsQueryParams: undefined, facetCountsSeq: undefined, VIEW_PILLS: undefined, catalogViews: undefined, TAGS_FIRST: undefined, catalogOnScreen: undefined, COMBO_LABELS: undefined, hideCatalogCombo: undefined, junkQueueHelpers: undefined, junkQueueActions: undefined };
 
 export function dropOfflineFromDefaultLoc(){
@@ -148,7 +149,7 @@ export async function getBarsData(context){
   if(context.type==='home'&&state.state)facetParams.set('state',state.state);
   if(context.type!=='item'){
     const filters=entityState.activeFilterState();
-    ['loc','creator','performer','studio','tag','tag_match','len','dur_min','dur_max','orient','region','year','q','thumb','folder','folder_recursive','translation_missing','column_filters',...CATALOG_ANY_KEYS].forEach(key=>{
+    ['loc','creator','performer','performer_count','studio','tag','tag_match','len','dur_min','dur_max','orient','region','year','q','thumb','folder','folder_recursive','translation_missing','column_filters',...CATALOG_ANY_KEYS].forEach(key=>{
       if(filters[key])facetParams.set(key,filters[key]);
     });
   }
@@ -273,7 +274,7 @@ export function catalogFilterActions(){
     }),
     clearFilter:key=>commitContextFilter(filters=>{filters[key]=''}),
     clearAll:()=>commitContextFilter(filters=>{
-      for(const key of ['tag','creator','performer','studio','owner','column_filters',...CATALOG_ANY_KEYS])filters[key]='';
+      for(const key of ['tag','creator','performer','performer_count','studio','owner','column_filters',...CATALOG_ANY_KEYS])filters[key]='';
     }),
     setSort:(sort,dir)=>{
       state.sort=sort;state.dir=dir;notifyShell();replaceCatalogAddress();
@@ -435,6 +436,8 @@ export function toggleTag(t){commitContextFilter(filters=>{filters.tag=t?catalog
 
 export function comboItems(filters){
   const items=[];
+  if(Object.hasOwn(PERFORMER_COUNT_OPTIONS,filters.performer_count))items.push({kind:'clear',key:'performer_count',
+    label:tr(SIDEBAR_FILTER_LABELS.performerCount)+' '+tr(PERFORMER_COUNT_OPTIONS[filters.performer_count])});
   if(filters.creator)items.push({kind:'clear',key:'creator',label:`${catalogState.COMBO_LABELS.creator} ${filters.creator}`});
   if(filters.performer)items.push({kind:'clear',key:'performer',value:filters.performer,label:`${tr('catalog:shared.performers')} ${filters.performer}`});
   if(filters.studio)items.push({kind:'clear',key:'studio',value:filters.studio,label:`${catalogState.COMBO_LABELS.studio} ${filters.studio}`});

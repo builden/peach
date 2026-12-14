@@ -167,7 +167,8 @@ export class WallExploration {
   }
 }
 
-export const WALL_FILTER_KEYS = ['q','performer','series','creator','studio','owner','tag','state','orient','len','dur_min','dur_max','region'] as const;
+export const WALL_FILTER_KEYS = ['q','performer','performer_count','series','creator','studio','owner','tag','state','orient',
+  'len','dur_min','dur_max','region'] as const;
 
 export function finiteWallFilters(filters: Readonly<Record<string, string>> = {}): boolean {
   return WALL_FILTER_KEYS.some(key => !!filters[key]);

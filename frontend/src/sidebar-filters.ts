@@ -1,5 +1,6 @@
 export const CATALOG_SIDEBAR_FILTERS = [
-  'storage', 'duration', 'region', 'releaseYear', 'orientation', 'creators', 'contentTags', 'videoProperties', 'followingTags',
+  'storage', 'duration', 'region', 'releaseYear', 'orientation', 'performerCount', 'creators',
+  'contentTags', 'videoProperties', 'followingTags',
 ] as const;
 export const FOLLOW_SIDEBAR_FILTERS = ['storage', 'duration', 'contentTags'] as const;
 export const SIDEBAR_COLUMN_FILTERS = ['rating', 'resolution', 'size', 'release'] as const;
@@ -22,6 +23,7 @@ export const SIDEBAR_FILTER_LABELS = {
   region: 'navigation:sidebarFilters.region',
   releaseYear: 'navigation:sidebarFilters.releaseYear',
   orientation: 'navigation:sidebarFilters.orientation',
+  performerCount: 'navigation:sidebarFilters.performerCount',
   creators: 'navigation:favoritesTabs.creators',
   contentTags: 'navigation:sidebarFilters.contentTags',
   videoProperties: 'navigation:sidebarFilters.videoProperties',
@@ -30,6 +32,11 @@ export const SIDEBAR_FILTER_LABELS = {
   resolution: 'catalog:catalogList.resolution',
   size: 'catalog:catalogList.size',
   release: 'catalog:catalogList.releaseDate',
+} as const;
+
+export const PERFORMER_COUNT_OPTIONS = {
+  one: 'navigation:sidebarFilters.onePerformer',
+  multiple: 'navigation:sidebarFilters.multiplePerformers',
 } as const;
 
 export type SidebarFilterKey = keyof typeof SIDEBAR_FILTER_LABELS;

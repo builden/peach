@@ -94,12 +94,16 @@
     "tags": "标签"
   },
   "sidebarFilters": {
+    "anyPerformerCount": "不限",
     "collapseGroup": "收起{{title}}",
     "contentTags": "内容标签",
     "duration": "时长",
     "expandGroup": "展开全部{{title}}",
     "followingTags": "关注标签",
+    "multiplePerformers": "2 位及以上",
+    "onePerformer": "1 位",
     "orientation": "画幅",
+    "performerCount": "女优人数",
     "region": "产地",
     "releaseYear": "发行年份",
     "storage": "来源",

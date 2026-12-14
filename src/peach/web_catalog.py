@@ -385,7 +385,10 @@ def _catalog_entity_filters(contract, args):
         if scope_kind not in {"creator", "performer", "studio", "series", "agency", "tag"} or not scope_name:
             raise ValueError("invalid catalog scope")
         subjects.append((scope_kind, [scope_name]))
-    if not subjects:
+    performer_count = None if args.get("state") == "trash" else args.get("performer_count")
+    if performer_count and performer_count not in ("one", "multiple"):
+        raise UserValueError("api.catalog.invalidPerformerCount")
+    if not subjects and not performer_count:
         return [], []
     where, parameters = [], []
     with contract.read_connection() as connection:
@@ -396,6 +399,11 @@ def _catalog_entity_filters(contract, args):
                 choices.append(clause)
                 parameters.extend(values)
             where.append(_any_catalog_match(choices))
+        if performer_count:
+            count, values = _performer_count_sql(connection)
+            comparison = "= 1" if performer_count == "one" else ">= 2"
+            where.append(f"{count} {comparison}")
+            parameters.extend(values)
     return where, parameters
 
 
@@ -510,6 +518,27 @@ def _catalog_tag_filter(contract, args):
                 where.append(tag_clause)
                 par.extend((tag, tag, normalize_entity_name(tag)))
     return where, par
+
+
+def _performer_count_sql(connection):
+    excluded = sorted(entities.male_performer_ids(connection))
+    hidden = sorted(_performer_names(connection, excluded)) if excluded else []
+    ids_clause = (" AND e.id NOT IN (" + ",".join("?" * len(excluded)) + ")") if excluded else ""
+    names_clause = (" AND name NOT IN (" + ",".join("?" * len(hidden)) + ")") if hidden else ""
+    # 馆藏署名优先读实体，只有缺少可见规范署名时才回落到旧标签。
+    canonical = (
+        "SELECT count(DISTINCT e.id) FROM asset_entity ae JOIN entity e ON e.id=ae.entity_id "
+        "WHERE ae.asset_id=a.id AND e.kind='performer'" + ids_clause
+    )
+    legacy = (
+        f"SELECT count(DISTINCT name) FROM (SELECT t.asset_id,t.tag,"
+        f"peach_normalize(substr(t.tag,{len(PERFORMER_TAG_PREFIX) + 1})) AS name FROM asset_tag t "
+        "WHERE t.asset_id=a.id AND t.tag GLOB ?) AS legacy "
+        "WHERE name<>'' AND " + tag_not_hidden("legacy.asset_id", "peach_normalize(legacy.tag)") + names_clause
+    )
+    return f"COALESCE(NULLIF(({canonical}),0),({legacy}))", [
+        *excluded, PERFORMER_TAG_PREFIX + "*", *hidden,
+    ]
 
 
 def catalog_filter(contract: WebContract, args):
@@ -728,9 +757,12 @@ def attach_catalog_card_identity(contract: WebContract, rows: list[dict]) -> Non
             canonical = emap.get(r["id"], {})
             canonical_tags = canonical.get("tag", [])
             canonical_performers = canonical.get("performer", [])
-            all_performers = canonical_performers or [
+            legacy_performers = (
                 tag.removeprefix(PERFORMER_TAG_PREFIX) for tag in ts if tag.startswith(PERFORMER_TAG_PREFIX)
-            ]
+            )
+            all_performers = canonical_performers or list({
+                key: name for name in legacy_performers if (key := normalize_entity_name(name))
+            }.values())
             performers = all_performers[:CARD_PERFORMERS]
             performer_names = {normalize_entity_name(name) for name in all_performers}
             visible_tags = canonical_tags or [t for t in ts if not t.startswith(PERFORMER_TAG_PREFIX)]
@@ -776,15 +808,18 @@ def visible_identity_data(connection, canonical, legacy, *, tag_column=0):
     excluded = entities.male_performer_ids(connection)
     if not excluded:
         return canonical, legacy
-    marks = ','.join('?' for _ in excluded)
-    names = connection.execute(
-        f'SELECT canonical_name FROM entity WHERE id IN ({marks}) UNION ALL '
-        f'SELECT alias FROM entity_alias WHERE entity_id IN ({marks})', (*excluded, *excluded))
-    hidden = {normalize_entity_name(row[0]) for row in names}
+    hidden = _performer_names(connection, excluded)
     canonical = [row for row in canonical if row[0] not in excluded]
     legacy = [row for row in legacy if not row[tag_column].startswith(PERFORMER_TAG_PREFIX)
               or normalize_entity_name(row[tag_column].removeprefix(PERFORMER_TAG_PREFIX)) not in hidden]
     return canonical, legacy
+
+
+def _performer_names(connection, ids):
+    marks = ','.join('?' for _ in ids)
+    return {normalize_entity_name(row[0]) for row in connection.execute(
+        f'SELECT canonical_name FROM entity WHERE id IN ({marks}) UNION ALL '
+        f'SELECT alias FROM entity_alias WHERE entity_id IN ({marks})', (*ids, *ids))}
 
 
 def con_entities(contract: WebContract, ids, qm):
@@ -1806,7 +1841,7 @@ def q_tops(contract: WebContract, n=28, jav=False, seed="", state="", page=0, fi
 #: 筛选项读到的账本表（不含实体范围与搜索词那几条分支，它们不走按版本的缓存）：
 #: 作品与实体、标签隐藏偏好与标签实体的别名（`tag_not_hidden`）、「已标记」「稍后看」两种
 #: 状态，以及在线卡片的关注标签。
-FACETS_TABLES = GROUP_TABLES + ("asset", "entity_alias", "asset_tag_preference", "asset_preference",
+FACETS_TABLES = GROUP_TABLES + ("asset", "entity_alias", "asset_tag", "asset_tag_preference", "asset_preference",
                                 "watch_queue", "follow_item", "follow_source")
 
 
@@ -1821,6 +1856,20 @@ def _release_year_facets(contract, connection, scope, values, state, filters, as
     return [dict(k=row['k'] or 'none', **({'label': row['k']} if row['k'] else unknown), n=row['n'])
             for row in connection.execute('SELECT '+RELEASE_YEAR_SQL+' AS k,count(*) AS n FROM asset a '
                 "WHERE a.medium='video' "+scope+' GROUP BY k ORDER BY k DESC', values)]
+
+
+def _performer_count_facets(contract, connection, scope, scope_params, state, filters):
+    """人数选项保留其他筛选，切换人数时各档计数保持可比。"""
+    conditions, values = catalog_filter(contract, {**(filters or {}), 'state': state, 'performer_count': ''})
+    count, count_params = _performer_count_sql(connection)
+    counts = dict(connection.execute(
+        f"SELECT min({count},2) AS k,count(*) FROM asset a WHERE "
+        + " AND ".join(conditions) + " " + scope + " GROUP BY k", [*count_params, *values, *scope_params]))
+    return [
+        {"k": "", "n": sum(counts.values())},
+        {"k": "one", "n": counts.get(1, 0)},
+        {"k": "multiple", "n": counts.get(2, 0)},
+    ]
 
 
 def _column_facets(contract, connection, scope, scope_params, column, column_query, column_offset, column_limit):
@@ -1922,6 +1971,8 @@ def q_facets(
                 "FROM asset a WHERE a.medium='video' " + scope +
                 "GROUP BY a.location ORDER BY n DESC", scope_params)]
             out['years'] = _release_year_facets(contract, c, scope, scope_params, state, filters, asset_id)
+            if state != 'trash' and asset_id is None:
+                out['performer_counts'] = _performer_count_facets(contract, c, scope, scope_params, state, filters)
         if filters is not None and asset_id is None:
             conditions, parameters = catalog_filter(contract, {**filters, "state": state})
             scope += "AND " + " AND ".join(conditions) + " "

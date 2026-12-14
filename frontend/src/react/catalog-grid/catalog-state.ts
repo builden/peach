@@ -16,7 +16,8 @@ export const CATALOG_ANY_FIELDS = ['q', 'performer', 'studio', 'state', 'transla
 export const CATALOG_ANY_KEYS = CATALOG_ANY_FIELDS.map(field => `${field}_any` as const);
 
 export function catalogConditionAddress(params: URLSearchParams): CatalogFilters {
-  return Object.fromEntries([...CATALOG_ANY_KEYS, 'column_filters', 'exclude_vertical'].map(key => [key, params.get(key) || '']));
+  return Object.fromEntries([...CATALOG_ANY_KEYS, 'column_filters', 'exclude_vertical', 'performer_count']
+    .map(key => [key, params.get(key) || '']));
 }
 
 /** 目录请求的完整口径；随机种子留在内存，地址只表达可分享的筛选。 */
@@ -30,7 +31,7 @@ export interface CatalogState extends CatalogFilters {
 
 const HOME_QUERY_KEYS = [
   'loc', 'creator', 'performer', 'studio', 'owner', 'tag', 'tag_match', 'len', 'dur_min', 'dur_max',
-  'orient', 'region', 'year', 'sort', 'dir', 'q', 'jav',
+  'orient', 'region', 'year', 'performer_count', 'sort', 'dir', 'q', 'jav',
   'browse', 'folder', 'folder_recursive', 'translation_missing', ...CATALOG_ANY_KEYS, 'column_filters', 'exclude_vertical',
 ] as const;
 

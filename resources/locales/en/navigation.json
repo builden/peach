@@ -95,12 +95,16 @@
     "tags": "Tags"
   },
   "sidebarFilters": {
+    "anyPerformerCount": "Any",
     "collapseGroup": "Show fewer in {{title}}",
     "contentTags": "Content tags",
     "duration": "Duration",
     "expandGroup": "Show all in {{title}}",
     "followingTags": "Tags in Following",
+    "multiplePerformers": "2 or more",
+    "onePerformer": "1 actress",
     "orientation": "Orientation",
+    "performerCount": "Actress count",
     "region": "Region",
     "releaseYear": "Release year",
     "storage": "Storage",

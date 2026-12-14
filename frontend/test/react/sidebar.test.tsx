@@ -100,7 +100,7 @@ const chip = (value: string, n: number | null = 1, extra: Partial<SidebarChip> =
 
 const facets = (patch: Partial<SidebarFacets> = {}): SidebarFacets => ({
   locations: [chip('local', 3), chip('115', 2, { offline: '这块盘没挂上' })],
-  regions: [], orientations: [], creators: [], tags: [chip('a', 5), chip('b', 4)], tech: [], followTags: [],
+  regions: [], orientations: [], performerCounts: [], creators: [], tags: [chip('a', 5), chip('b', 4)], tech: [], followTags: [],
   duration: false, ...patch,
 });
 
@@ -303,6 +303,33 @@ describe('导航', () => {
 });
 
 describe('筛选分组', async () => {
+  it('切换女优人数为单选，收起时显示当前选项', async () => {
+    const { scroll, host, render } = await setup();
+    const performerCounts = [
+      chip('', 9, { label: '不限' }), chip('one', 3, { label: '1 位' }), chip('multiple', 4, { label: '2 位及以上' }),
+    ];
+    const content = { kind: 'catalog' as const, key: '1', facets: facets({ performerCounts }) };
+    render({ content, filters: {} });
+    const section = group(scroll, '女优人数')!;
+    const toggle = section.querySelector('[data-sidebar-toggle]')!;
+    expect(chipOf(scroll, 'performer_count', '')?.getAttribute('aria-pressed')).toBe('true');
+    await click(toggle);
+    await click(chipOf(scroll, 'performer_count', 'multiple'));
+    expect(host.toggleChip).toHaveBeenLastCalledWith('performer_count', 'multiple', false);
+    expect(chipOf(scroll, 'performer_count', '')?.querySelector('[data-sidebar-count]')?.textContent).toBe('9');
+    expect(chipOf(scroll, 'performer_count', 'multiple')?.querySelector('[data-sidebar-count]')?.textContent).toBe('4');
+    render({ content, filters: { performer_count: 'multiple' }, latest: facets({
+      performerCounts: performerCounts.map(row => ({ ...row, n: row.value === 'one' ? 0 : 2 })),
+    }) });
+    expect(chipOf(scroll, 'performer_count', 'multiple')?.getAttribute('aria-pressed')).toBe('true');
+    expect(chipOf(scroll, 'performer_count', 'multiple')?.querySelector('[data-sidebar-count]')?.textContent).toBe('2');
+    expect(chipOf(scroll, 'performer_count', 'one')?.querySelector('[data-sidebar-count]')?.textContent).toBe('0');
+    await click(chipOf(scroll, 'performer_count', ''));
+    expect(host.toggleChip).toHaveBeenLastCalledWith('performer_count', '', false);
+    await click(toggle);
+    expect(toggle.querySelector('[data-sidebar-filter-summary]')?.textContent).toBe('2 位及以上');
+  });
+
   it('按下态照当前语境的筛选画，点下去交给壳；脱盘的来源点不了', async () => {
     const { scroll, host, render } = await setup();
     render({ content: { kind: 'catalog', key: '1', facets: facets() }, filters: { loc: 'local', tag: 'b' } });

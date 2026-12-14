@@ -1354,6 +1354,7 @@
     },
     "catalog": {
       "invalidReleaseYear": "发行年份须为四位年份或未知年份",
+      "invalidPerformerCount": "请选择 1 位或 2 位及以上女优",
       "invalidColumnFilters": "列筛选格式无效，请重新选择",
       "tagNotInVocabulary": "该标签不在当前词表中"
     },

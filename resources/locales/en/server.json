@@ -1354,6 +1354,7 @@
     },
     "catalog": {
       "invalidReleaseYear": "Release year must be a four-digit year or unknown.",
+      "invalidPerformerCount": "Choose one actress or two or more.",
       "invalidColumnFilters": "Invalid column filters. Select the filters again.",
       "tagNotInVocabulary": "This tag isn't in the current vocabulary."
     },

@@ -230,6 +230,42 @@ class WebDataTests(unittest.TestCase):
             self.assertIn(1, [r['id'] for r in q_items(self.contract, {'year':'none'})['items']])
             self.assertEqual(q_items(self.contract, {'year':'2026'})['total'], 0)
 
+    def test_performer_count_filters_full_cast_before_pagination(self):
+        with self.contract.write_transaction() as connection:
+            connection.executemany(
+                "INSERT INTO asset(id,location,path,name,medium,size) VALUES(?,'local',?,?,'video',1)",
+                [(4, r'R:\Media\four.mp4', 'four.mp4'), (5, r'R:\Media\five.mp4', 'five.mp4')])
+            connection.executemany(
+                "INSERT INTO entity(id,kind,canonical_name,normalized_name,metadata_json,created_at,updated_at) "
+                "VALUES(?,'performer',?,?,?,'now','now')",
+                [(20, 'Bea', 'bea', '{}'), (21, 'Actor', 'actor', '{"gender":1}')])
+            connection.execute("INSERT INTO entity_alias VALUES(21,'Actor alias','actor alias','test',1)")
+            connection.executemany(
+                "INSERT INTO asset_entity(asset_id,entity_id,role,source) VALUES(?,?,'performer',?)",
+                [(1, 11, 'other'), (1, 21, 'test'), (4, 11, 'test'), (4, 20, 'test')])
+            connection.executemany(
+                "INSERT INTO asset_tag(asset_id,tag,source) VALUES(?,?,'test')",
+                [(1, 'performer:Other'), (2, 'performer:First'), (2, 'performer:first'),
+                 (2, 'performer:Second'), (2, 'performer:Actor alias'), (5, 'performer:Actor alias')])
+            connection.execute("UPDATE asset SET release_date='2024' WHERE id IN (2,4)")
+        one = q_items(self.contract, {'performer_count':'one'})
+        self.assertEqual([row['id'] for row in one['items']], [1])
+        self.assertEqual(one['items'][0]['performer_total'], 1)
+        multiple = q_items(self.contract, {'performer_count':'multiple', 'sort':'new', 'limit':'1'})
+        self.assertEqual(multiple['total'], 2)
+        self.assertEqual(len(multiple['items']), 1)
+        legacy = q_items(self.contract, {'performer_count':'multiple', 'loc':'115'})
+        self.assertEqual([(row['id'], row['performer_total']) for row in legacy['items']], [(2, 2)])
+        self.assertEqual(q_items(self.contract, {'performer_count':'multiple', 'performer':'Canonical Alice'})['total'], 1)
+        self.assertEqual(q_items(self.contract, {})['total'], 4)
+        options = rm_web.dispatch_api_get(self.contract, '/api/facets', {'performer_count':'multiple'})
+        self.assertEqual([(row['k'], row['n']) for row in options['years']], [('2024', 2)])
+        self.assertEqual({row['k']: row['n'] for row in options['performer_counts']}, {'':4, 'one':1, 'multiple':2})
+        local = rm_web.dispatch_api_get(self.contract, '/api/facets', {'performer_count':'one', 'loc':'115'})
+        self.assertEqual({row['k']: row['n'] for row in local['performer_counts']}, {'':1, 'one':0, 'multiple':1})
+        with self.assertRaises(ValueError):
+            q_items(self.contract, {'performer_count':'three'})
+
     def test_assistant_search_matches_any_value_per_group_and_intersects_groups(self):
         with self.contract.write_transaction() as connection:
             connection.execute("UPDATE asset SET name='QX.mp4',release_date='2024-03-05',play_count=1 WHERE id=1")

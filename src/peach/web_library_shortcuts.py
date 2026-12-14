@@ -13,7 +13,7 @@ from .profiles import DEFAULT_PROFILE_ID, read_settings
 from .user_messages import UserValueError
 from .web_catalog import VISIBLE_CATALOG_ASSET, entity_ref, q_items
 
-QUERY_KEYS = frozenset({"loc", "creator", "studio", "owner", "tag", "tag_match", "len",
+QUERY_KEYS = frozenset({"loc", "creator", "performer", "performer_count", "studio", "owner", "tag", "tag_match", "len",
                         "dur_min", "dur_max", "orient", "region", "year", "sort", "dir", "q", "jav", "thumb", "state",
                         "browse", "folder", "folder_recursive"})
 FILTER_STATES = {"/": "", "/unseen": "fresh", "/watch-later": "later", "/flagged": "flagged"}

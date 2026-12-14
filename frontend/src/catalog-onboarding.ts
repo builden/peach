@@ -3,7 +3,8 @@ import { CATALOG_ANY_KEYS } from './react/catalog-grid/catalog-state';
 import type { EmptyStateContent } from './react/components/empty-state-content';
 
 type Request = (url: string) => Promise<any>;
-const FILTERS = ['loc', 'creator', 'performer', 'studio', 'series', 'agency', 'tag', 'tag_match', 'len', 'dur_min', 'dur_max', 'orient', 'region', 'year', 'state', 'jav', 'thumb', 'translation_missing'];
+const FILTERS = ['loc', 'creator', 'performer', 'performer_count', 'studio', 'series', 'agency', 'tag', 'tag_match', 'len',
+  'dur_min', 'dur_max', 'orient', 'region', 'year', 'state', 'jav', 'thumb', 'translation_missing'];
 
 /** 清除馆藏条件，保留当前页面、视图与本地或在线范围。 */
 export function clearCatalogAddress(address = typeof location === 'undefined' ? '/' : location.href): string {

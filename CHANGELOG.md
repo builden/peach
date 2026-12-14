@@ -16,6 +16,10 @@ Entries are written for users to scan: one sentence each, saying where something
 
 ## [Unreleased]
 
+### Added / 新增
+
+- **Library**: Filter the collection by the number of credited actresses in the sidebar. / **馆藏**：可在左侧按已登记的女优人数筛选作品。
+
 ## [0.65.0] - 2026-12-06
 
 ### Added / 新增
