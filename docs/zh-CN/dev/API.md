@@ -74,7 +74,7 @@
 | 方法 | 路径 | 用途 |
 | --- | --- | --- |
 | GET | `/api/items` | 馆藏列表与统计，支持全部馆藏筛选参数 |
-| GET | `/api/item` | 单个资产详情 |
+| GET | `/api/item` | 单个资产详情，`vcodec` 是已探测的片源视频编码名，未取得时为空 |
 | GET | `/api/facets` | 侧栏筛选的分面计数 |
 | GET | `/api/parts`、`/api/editions` | 分卷组、版本组 |
 | GET | `/api/libraries` | 媒体库列表：`id`、`name`、`icon`、`folders`、`metered` 与根目录身份 |

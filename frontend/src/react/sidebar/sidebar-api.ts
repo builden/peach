@@ -34,6 +34,7 @@ export interface SidebarFacets {
   locations: SidebarChip[];
   regions: SidebarChip[];
   orientations: SidebarChip[];
+  videoCodecs: SidebarChip[];
   performerCounts: SidebarChip[];
   /** 资料页是某位创作者自己时已经去掉了这个人。 */
   creators: SidebarChip[];

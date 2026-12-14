@@ -230,6 +230,27 @@ class WebDataTests(unittest.TestCase):
             self.assertIn(1, [r['id'] for r in q_items(self.contract, {'year':'none'})['items']])
             self.assertEqual(q_items(self.contract, {'year':'2026'})['total'], 0)
 
+    def test_video_codec_filters_before_pagination_and_facets_keep_other_codecs(self):
+        with self.contract.write_transaction() as connection:
+            connection.execute("UPDATE asset SET vcodec='h264' WHERE id=1")
+            connection.execute("UPDATE asset SET vcodec='hevc' WHERE id=2")
+            connection.execute(
+                "INSERT INTO asset(id,location,path,name,medium) VALUES(4,'local',?,'unprobed.mp4','video')",
+                (r'R:\Media\unprobed.mp4',))
+        query = {'vcodec': 'h264'}
+        result = rm_web.dispatch_api_get(self.contract, '/api/items', {**query, 'limit': '1'})
+        self.assertEqual(result['total'], 1)
+        self.assertEqual([row['id'] for row in result['items']], [1])
+        self.assertEqual(q_items(self.contract, {'vcodec': 'h264,hevc'})['total'], 2)
+        self.assertEqual(q_items(self.contract, {})['total'], 3)
+        self.assertEqual(rm_web.dispatch_api_get(self.contract, '/api/item', {'id': '1'})['vcodec'], 'h264')
+        self.assertIsNone(rm_web.dispatch_api_get(self.contract, '/api/item', {'id': '4'})['vcodec'])
+        facets = rm_web.dispatch_api_get(self.contract, '/api/facets', query)
+        self.assertEqual(facets['video_codecs'], [{'k': 'h264', 'n': 1}, {'k': 'hevc', 'n': 1}])
+        self.assertEqual(sum(row['n'] for row in facets['orientations']), 1)
+        remote = rm_web.dispatch_api_get(self.contract, '/api/facets', {**query, 'loc': '115'})
+        self.assertEqual(remote['video_codecs'], [{'k': 'hevc', 'n': 1}])
+
     def test_performer_count_filters_full_cast_before_pagination(self):
         with self.contract.write_transaction() as connection:
             connection.executemany(
@@ -4834,6 +4855,17 @@ class DuplicateDetectionTests(unittest.TestCase):
         everything = rm_web.q_items(self.contract, {"q": "FC2-PPV-3189161", "limit": "10"})["items"]
         self.assertEqual({row["part_group"]["count"] for row in everything}, {5}, "不按画幅筛时仍是整组")
         self.assertEqual(len(rm_web.q_parts(self.contract, {"id": str(ids[3])})["items"]), 5)
+
+    def test_codec_filtered_list_only_counts_matching_volumes(self):
+        ids = [self.add("ABP-100", 600 + n, 1000, name=f"ABP-100-{n}.mp4") for n in (1, 2, 3)]
+        self.con.executemany("UPDATE asset SET vcodec=?,ctx_orient=? WHERE id=?",
+                             [('h264', 'landscape', ids[0]), ('hevc', 'landscape', ids[1]),
+                              ('h264', 'portrait', ids[2])])
+        self.con.commit()
+        result = q_items(self.contract, {'vcodec': 'h264', 'orient': 'landscape'})
+        self.assertEqual(result['total'], 1)
+        self.assertEqual(result['items'][0]['part_group']['item_ids'], ids[:1])
+        self.assertEqual(len(q_parts(self.contract, {'id': str(ids[0])})['items']), 3)
 
     def test_a_lone_live_volume_is_a_single_card_and_queue(self):
         """FC2 合集第 3 卷进了回收站，在库的只剩第 1 卷：照单个文件摆，队列不收回收站那卷。"""

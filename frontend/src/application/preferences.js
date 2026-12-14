@@ -5,7 +5,7 @@ import { appSettingsStore, wireGestureSettings } from './../appearance/settings'
 import { wireTopToolbar } from '../appearance/top-toolbar';
 import { interfaceLanguage, storedInterfaceLanguage, t } from '../i18n';
 import { entityDisplayName, setNameLanguage, setNameLocale } from '../core/entity-names';
-import { orientLabel } from '../core/stored-values';
+import { orientLabel, videoCodecLabel } from '../core/stored-values';
 import { playUiSound, setUiSoundsEnabled, wireUiSounds } from '../ui-kit/sounds';
 import { applyTheme, watchSystemTheme } from './../appearance/theme';
 import { applyAccent, applyGlassFaces, applyHomeGlow, paintHomeGlowNow, wireHomeGlowIdle } from './../appearance/glow';
@@ -78,6 +78,7 @@ export function sidebarFacets(facetData,context){
     locations:(facetData.locations||[]).map(row=>({value:row.k,label:LOC[row.k]||row.k,n:row.n??null,dot:sidebarDot(row.k),
       ...(preferencesState.sourceOffline(row.k)?{offline:preferencesState.OFFLINE_HINT}:{})})),
     regions:rows(facetData.regions),orientations:rows(facetData.orientations,row=>orientLabel(row.k)),years:rows(facetData.years),
+    videoCodecs:rows(facetData.video_codecs,row=>videoCodecLabel(row.k)),
     performerCounts:rows(facetData.performer_counts,
       row=>t(row.k?PERFORMER_COUNT_OPTIONS[row.k]:'navigation:sidebarFilters.anyPerformerCount')),
     creators:rows(creators,row=>entityDisplayName('creator',row.k)),tags:rows(facetData.tags),tech:rows(facetData.tech),

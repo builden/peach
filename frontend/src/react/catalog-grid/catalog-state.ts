@@ -16,7 +16,7 @@ export const CATALOG_ANY_FIELDS = ['q', 'performer', 'studio', 'state', 'transla
 export const CATALOG_ANY_KEYS = CATALOG_ANY_FIELDS.map(field => `${field}_any` as const);
 
 export function catalogConditionAddress(params: URLSearchParams): CatalogFilters {
-  return Object.fromEntries([...CATALOG_ANY_KEYS, 'column_filters', 'exclude_vertical', 'performer_count']
+  return Object.fromEntries([...CATALOG_ANY_KEYS, 'column_filters', 'exclude_vertical', 'performer_count', 'vcodec']
     .map(key => [key, params.get(key) || '']));
 }
 
@@ -31,7 +31,7 @@ export interface CatalogState extends CatalogFilters {
 
 const HOME_QUERY_KEYS = [
   'loc', 'creator', 'performer', 'studio', 'owner', 'tag', 'tag_match', 'len', 'dur_min', 'dur_max',
-  'orient', 'region', 'year', 'performer_count', 'sort', 'dir', 'q', 'jav',
+  'orient', 'region', 'year', 'vcodec', 'performer_count', 'sort', 'dir', 'q', 'jav',
   'browse', 'folder', 'folder_recursive', 'translation_missing', ...CATALOG_ANY_KEYS, 'column_filters', 'exclude_vertical',
 ] as const;
 

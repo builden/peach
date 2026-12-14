@@ -21,6 +21,7 @@ import { confirmModal } from '@peach/legacy/ui';
 
 import { apiGet, apiSend } from '../../api';
 import { codedText } from '../../core/server-text';
+import { videoCodecLabel } from '../../core/stored-values';
 import { EDITION_TONE, javTitleParts } from '../../core/jav-title';
 import { entityDisplayName } from '../../core/entity-names';
 import { WhoLabel } from '../components/card-meta';
@@ -485,6 +486,9 @@ function Side({ item, queue, write, helpers, actions }: {
             : null}
           <span data-spec-item=""><Glyph name="hard-drive" /><span>{sizeText(item.size)}</span></span>
           {item.release_date ? <span data-spec-item=""><Glyph name="calendar" /><span>{item.release_date}</span></span> : null}
+          {item.vcodec ? <span data-spec-item="" title={t('navigation:sidebarFilters.videoCodec')}>
+            <Glyph name="film" /><span>{videoCodecLabel(item.vcodec)}</span>
+          </span> : null}
           {item.region_label ? (
             <button type="button" data-spec-item="" data-open-region={item.region || ''}
               title={t('catalog:detailSpecs.openRegion')}

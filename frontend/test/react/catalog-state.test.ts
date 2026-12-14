@@ -80,13 +80,14 @@ describe('目录地址与默认范围', () => {
   });
 
   it('重置保留来源并更新种子，首页筛选条与目录状态共用对象', () => {
-    const previous = initial('/flagged', '?loc=pikpak&owner=none&creator=x&region=CN&jav=1&thumb=1&performer_count=multiple');
+    const previous = initial('/flagged', '?loc=pikpak&owner=none&creator=x&region=CN&jav=1&thumb=1&performer_count=multiple&vcodec=h264,hevc');
     expect(new URL(homePath(previous), 'https://peach.test').searchParams.get('performer_count')).toBe('multiple');
+    expect(new URL(homePath(previous), 'https://peach.test').searchParams.get('vcodec')).toBe('h264,hevc');
     const state = resetCatalogFilters(previous, preferences, seed);
     expect(state).toEqual({
       column_filters: '', exclude_vertical: '', q_any: '', performer_any: '', studio_any: '', state_any: '', translation_missing_any: '',
       loc: 'pikpak', creator: '', performer: '', performer_count: '', studio: '', owner: '', tag: '', tag_match: 'all', len: '',
-      dur_min: '', dur_max: '', orient: '', region: '', year: '', state: '', sort: 'new', dir: 'asc',
+      dur_min: '', dur_max: '', orient: '', region: '', year: '', vcodec: '', state: '', sort: 'new', dir: 'asc',
       seed: 'fresh-seed', q: '', jav: '', thumb: '0',
       browse: '', folder: '', folder_recursive: '', translation_missing: '',
     });

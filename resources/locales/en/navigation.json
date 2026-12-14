@@ -108,6 +108,7 @@
     "region": "Region",
     "releaseYear": "Release year",
     "storage": "Storage",
+    "videoCodec": "Video codec",
     "videoProperties": "Video properties"
   },
   "sidebarWidth": {
