@@ -152,13 +152,21 @@ def _language_groups(stages: dict, canonical: str, page: dict, grouped: dict | N
     return {"reading": reading, "shown": everyone[:SHOWN], "total": len(everyone), "groups": sections}
 
 
+def _display_page(connection, entity_id: int, canonical: str, profile: dict | None) -> dict:
+    page = page_names(profile)
+    from .seed_catalog import performer_pairs
+    pairs = performer_pairs(connection, entity_id)
+    page['seed_writings'] = page['seed_evidence'] = pairs
+    # 公开编号已唯一命中，资料未附姓名时，当前艺名须与复核原文逐字相同。
+    if not page['name'] and any(original == canonical for _, original in pairs):
+        page['name'] = canonical
+    return page
+
+
 def display(connection, entity_id: int, canonical: str, aliases: list[dict], grouped: dict | None) -> dict:
     """名称菜单与别名行共享语言投影；原始别名和可选名称的值不改写。"""
     profile = read_profile(connection, entity_id)
-    page = page_names(profile)
-    from .seed_catalog import performer_pairs
-    page['seed_writings'] = performer_pairs(connection, entity_id)
-    page['seed_evidence'] = page['seed_writings']
+    page = _display_page(connection, entity_id, canonical, profile)
     source_url = (profile or {}).get("source_url", "")
     # 同一写法另有来源时 `aliases` 只带其中一行的来源，用户添的那几条直接按来源查。
     manual = list(dict.fromkeys([
@@ -215,10 +223,7 @@ def variants(connection) -> list[dict]:
             continue
         profile = profiles.get(person["id"], {})
         raw = json.loads(profile.get("raw_json") or "{}")
-        from .seed_catalog import performer_pairs
-        page = page_names({'raw': raw})
-        page['seed_writings'] = performer_pairs(connection, person['id'])
-        page['seed_evidence'] = page['seed_writings']
+        page = _display_page(connection, person['id'], person['canonical_name'], {'raw': raw})
         names = writing(person["canonical_name"], page, profile.get("source_url", ""))
         romaji = _romaji_names(connection, person["id"], person["canonical_name"], profile)
         result.append({"id": person["id"], "kind": person["kind"],

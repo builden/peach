@@ -9,6 +9,7 @@ import tempfile
 import unittest
 from datetime import date
 from pathlib import Path
+from unittest.mock import patch
 
 from peach import minnano_av, performer_header, performer_name_display
 from peach import web_contract as rm_web
@@ -113,6 +114,26 @@ class Case(unittest.TestCase):
 
 
 class HeaderTests(Case):
+    def test_verified_seed_writing_covers_a_missing_profile_name(self):
+        entity_id = self.entity('川本あおい', ('川本葵', 'user:alias'))
+        with self.connection:
+            self.connection.execute(
+                "INSERT INTO entity_external_ref(entity_id,provider,external_kind,external_id) "
+                "VALUES(?,'javdb','performer','sample')", (entity_id,))
+        before = list(self.connection.iterdump())
+        pairs = {('川本葵', '川本あおい'): 'https://example.invalid/name'}
+        with patch('peach.seed_catalog.performer_pairs', return_value=pairs):
+            display = performer_name_display.display(
+                self.connection, entity_id, '川本あおい',
+                [{'alias': '川本葵', 'source': 'user:alias'}], None)
+            self.connection.row_factory = sqlite3.Row
+            variants = performer_name_display.variants(self.connection)
+        self.assertEqual(display['current']['zh_cn'], '川本葵')
+        self.assertEqual(display['current']['ja'], '川本あおい')
+        self.assertEqual(display['choices']['zh-CN'], [{'value': '川本あおい', 'label': '川本葵'}])
+        self.assertEqual([(row['id'], row['zh_cn']) for row in variants], [(entity_id, '川本葵')])
+        self.assertEqual(before, list(self.connection.iterdump()))
+
     def test_chinese_display_keeps_original_stage_names_and_only_changes_confirmed_glyphs(self):
         for original, chinese in [('宮澤寧音', '宫泽宁音'), ('山田鈴奈', '山田铃奈'),
                                   ('本郷愛', '本乡爱'), ('天使萌', '天使萌'),

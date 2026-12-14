@@ -25,6 +25,7 @@ Entries are written for users to scan: one sentence each, saying where something
 ### Fixed / 修复
 
 - **Library**: Recognize release codes after a leading `[LTX模型破解]` filename label and retry metadata collection for affected videos. / **馆藏**：识别文件名前置 `[LTX模型破解]` 标签后的番号，并为此前漏识别的影片补采资料。
+- **Sourcing**: Show more verified Chinese stage names, including when the source profile has no name field. / **采集**：补充已复核的中文艺名，来源资料缺少姓名栏时也能显示已核对的写法。
 
 ## [0.65.0] - 2026-12-06
 

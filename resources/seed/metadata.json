@@ -1,6 +1,271 @@
 {
   "format": 1,
-  "revision": 1,
-  "facts": {},
+  "revision": 2,
+  "facts": {
+    "3dfbcfdfab8d6dc549165abee62538b44473dc2c250f223f574f1a9c0b07d917": {
+      "claim": {
+        "subject": "performer:minnano-av:performer:96658",
+        "field": "chinese-name",
+        "value": "川口明里",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "川口あかり",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "minnano-av",
+            "kind": "performer",
+            "id": "96658"
+          },
+          {
+            "provider": "fc2ppvdb",
+            "kind": "performer",
+            "id": "573e921d-1f54-4346-8a27-88e2295b9d60"
+          }
+        ]
+      },
+      "evidence_url": "https://missav.ws/dm176/cn/heyzo-3503",
+      "reason": "同一发行作品的资料并列川口明里与川口あかり，采用当代艺人的公开编号。",
+      "preferred": true
+    },
+    "26e08d61d0600dc45d6e9d5b89ffc4703b123ce85cf2b8f336996af414df5f2e": {
+      "claim": {
+        "subject": "performer:avbase:performer:48554",
+        "field": "chinese-name",
+        "value": "九野雏乃",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "九野ひなの",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "avbase",
+            "kind": "performer",
+            "id": "48554"
+          },
+          {
+            "provider": "javdb",
+            "kind": "performer",
+            "id": "g0W2Z"
+          },
+          {
+            "provider": "r18dev",
+            "kind": "performer",
+            "id": "1078407"
+          }
+        ]
+      },
+      "evidence_url": "https://www.wikidata.org/wiki/Q119464545",
+      "reason": "中文标签与日文艺名对应，采用简体字形。",
+      "preferred": true
+    },
+    "3bb14e2f08758a808a82ee45fdab264c76557dcb61d904ea7654c308a5570e87": {
+      "claim": {
+        "subject": "performer:minnano-av:performer:273627",
+        "field": "chinese-name",
+        "value": "明里䌷",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "明里つむぎ",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "minnano-av",
+            "kind": "performer",
+            "id": "273627"
+          },
+          {
+            "provider": "javdb",
+            "kind": "performer",
+            "id": "M4Q7"
+          },
+          {
+            "provider": "r18dev",
+            "kind": "performer",
+            "id": "1037663"
+          }
+        ]
+      },
+      "evidence_url": "https://github.com/peach-mitao/peach/blob/1e152ca5082f546cccefa00efd58b2d1208f09e9/resources/seed/entities.json",
+      "reason": "实体事实种子的中文名和日文别名归在同一公开编号下。",
+      "preferred": true
+    },
+    "237d536b93ddad6af4fe14e2ea45cc75d3d7751a1132490d013d68bd91f9339a": {
+      "claim": {
+        "subject": "performer:minnano-av:performer:698091",
+        "field": "chinese-name",
+        "value": "新有菜",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "新ありな",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "minnano-av",
+            "kind": "performer",
+            "id": "698091"
+          },
+          {
+            "provider": "javdb",
+            "kind": "performer",
+            "id": "RJM8"
+          },
+          {
+            "provider": "r18dev",
+            "kind": "performer",
+            "id": "1078619"
+          }
+        ]
+      },
+      "evidence_url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E6%9C%89%E8%8F%9C",
+      "reason": "中文条目将新有菜与现艺名新ありな对应。",
+      "preferred": true
+    },
+    "63da36fdde27ab809d28efde732cd9b428c93038b3b310743ced056aa1e99da5": {
+      "claim": {
+        "subject": "performer:avbase:performer:45392",
+        "field": "chinese-name",
+        "value": "新井里真",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "新井リマ",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "avbase",
+            "kind": "performer",
+            "id": "45392"
+          },
+          {
+            "provider": "javdb",
+            "kind": "performer",
+            "id": "E2vOx"
+          }
+        ]
+      },
+      "evidence_url": "https://blog.udn.com/a9dd0007/177140159",
+      "reason": "中文资料在同一条目并列新井里真与新井リマ。",
+      "preferred": true
+    },
+    "a657ee429cbe326dd9eca488667dac0f81837010a5285aa661d496e4ef4ab621": {
+      "claim": {
+        "subject": "performer:avbase:performer:64211",
+        "field": "chinese-name",
+        "value": "明日叶三叶",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "明日葉みつは",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "avbase",
+            "kind": "performer",
+            "id": "64211"
+          },
+          {
+            "provider": "dmm",
+            "kind": "performer",
+            "id": "1084920"
+          },
+          {
+            "provider": "javdb",
+            "kind": "performer",
+            "id": "658kM"
+          },
+          {
+            "provider": "r18dev",
+            "kind": "performer",
+            "id": "1084920"
+          }
+        ]
+      },
+      "evidence_url": "https://www.sohu.com/a/1099320614_122122374",
+      "reason": "中文资料并列明日叶三叶与明日葉みつは。",
+      "preferred": true
+    },
+    "d6366962d2dbef8a8f4b37c566ddce9dc48f8c56ed43814dfb5b238e21281b6c": {
+      "claim": {
+        "subject": "performer:r18dev:performer:1032668",
+        "field": "chinese-name",
+        "value": "桥本有菜",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "橋本ありな",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "r18dev",
+            "kind": "performer",
+            "id": "1032668"
+          }
+        ]
+      },
+      "evidence_url": "https://zh.wikipedia.org/wiki/%E6%96%B0%E6%9C%89%E8%8F%9C",
+      "reason": "中文条目记录桥本有菜与旧艺名橋本ありな的对应，采用独立的旧艺名编号。",
+      "preferred": true
+    },
+    "65be6ef3167e7af7e831a004eed741fc6182f266cae191944b51d3e1c4dce83a": {
+      "claim": {
+        "subject": "performer:minnano-av:performer:7254",
+        "field": "chinese-name",
+        "value": "葵司",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "葵つかさ",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "minnano-av",
+            "kind": "performer",
+            "id": "7254"
+          },
+          {
+            "provider": "javdb",
+            "kind": "performer",
+            "id": "A5yq"
+          },
+          {
+            "provider": "r18dev",
+            "kind": "performer",
+            "id": "1006229"
+          }
+        ]
+      },
+      "evidence_url": "https://m.baike.com/wikiid/4192203713586775719",
+      "reason": "中文条目并列葵司与葵つかさ。",
+      "preferred": true
+    },
+    "064bd38e40cae83f24aeb62765d209d6cb5c11965c4e52595927cc360206c48b": {
+      "claim": {
+        "subject": "performer:avbase:performer:67061",
+        "field": "chinese-name",
+        "value": "释爱丽丝",
+        "origin": "source",
+        "source": "public-name-reference",
+        "original": "釈アリス",
+        "language": "zh-CN",
+        "refs": [
+          {
+            "provider": "avbase",
+            "kind": "performer",
+            "id": "67061"
+          },
+          {
+            "provider": "r18dev",
+            "kind": "performer",
+            "id": "1096544"
+          },
+          {
+            "provider": "minnano-av",
+            "kind": "performer",
+            "id": "494354"
+          }
+        ]
+      },
+      "evidence_url": "https://github.com/peach-mitao/peach/blob/1e152ca5082f546cccefa00efd58b2d1208f09e9/resources/seed/entities.json",
+      "reason": "实体事实种子的中文名和日文别名归在同一公开编号下。",
+      "preferred": true
+    }
+  },
   "withdrawals": {}
 }

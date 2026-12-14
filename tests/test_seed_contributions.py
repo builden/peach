@@ -77,7 +77,8 @@ class ContributionTests(unittest.TestCase):
         key = claim_key(claim)
         report = {'candidates': {key: {'claim': claim.model_dump(mode='json')}}}
         previous = self.root / 'seed.json'
-        previous.write_text(seed_catalog.load().model_dump_json(), encoding='utf-8')
+        baseline = seed_catalog.Pack(format=1, revision=1, facts={}, withdrawals={})
+        previous.write_text(baseline.model_dump_json(), encoding='utf-8')
         with self.assertRaises(ValueError):
             archive.publish(report, [{'key': key, 'action': 'approve', 'reason': 'verified'}], previous, revision=2)
         pack = archive.publish(report, [{'key': key, 'action': 'approve', 'reason': 'Source links both names',
