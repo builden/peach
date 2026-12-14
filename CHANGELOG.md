@@ -19,6 +19,7 @@ Entries are written for users to scan: one sentence each, saying where something
 ### Added / 新增
 
 - **Library**: Filter the collection by the number of credited actresses in the sidebar. / **馆藏**：可在左侧按已登记的女优人数筛选作品。
+- **Playback**: Locate the source file using the folder icon beside Open on the video details page. / **播放**：视频详情页的「打开」旁新增文件夹按钮，可定位源文件。
 
 ## [0.65.0] - 2026-12-06
 

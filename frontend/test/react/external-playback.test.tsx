@@ -73,6 +73,22 @@ it('本机可选择已安装播放器并在打开成功后回执，失败保留�
   expect(opened).toHaveBeenCalledOnce();
 });
 
+it('打开按钮右侧的图标定位源文件，失败在同一行的操作区反馈', async () => {
+  const fetcher = vi.fn(async () => new Response(JSON.stringify({ players: [{ id: 'default', label: '系统默认播放器' }] })));
+  const reveal = vi.fn(async (_id: number) => '源文件已丢失');
+  vi.stubGlobal('fetch', fetcher);
+  const host = await mount(<ExternalPlayback id={7} onReveal={reveal} />);
+  await settle();
+  const open = host.querySelector('[aria-label="使用外部播放器打开"]');
+  const button = host.querySelector('[aria-label="定位源文件"]');
+  expect(open?.nextElementSibling).toBe(button);
+  expect(button?.textContent).toBe('');
+  await click(button);
+  expect(reveal).toHaveBeenCalledExactlyOnceWith(7);
+  expect(host.querySelector('[role="alert"]')?.textContent).toBe('源文件已丢失');
+  expect(fetcher.mock.calls).toHaveLength(1);
+});
+
 it('自定义播放器在最后一项，取消选取时不回执已打开', async () => {
   const opened = vi.fn();
   const fetcher = vi.fn(async (url: string) => new Response(JSON.stringify(url === '/api/local-players'
