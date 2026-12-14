@@ -1,6 +1,6 @@
 /* composition 域控制器：本域状态与动作，启动由 Application 的生命周期统一安装。 */
-import { loadingState, renderInitialSurfaceLoading } from './loading.js';
-import { clearHomeFeed, feedState, installEntityShapeBootstrap, isFeedNewPath, loadEntityShapes, prepareHomeFeed } from './feed.js';
+import { ensureEntityShapes, loadingState, renderInitialSurfaceLoading } from './loading.js';
+import { clearHomeFeed, feedState, installEntityShapeBootstrap, isFeedNewPath, prepareHomeFeed } from './feed.js';
 import { buildManageBar, closeStats, enterManagementSurface, loadSyncedSettings, mountManageHeader, mountSidebar, openManage, openSettings, paintCatalogPageTitle, paintListTitle, scheduleStickySurfaces, showHomeSurfaces, showManagementBody, syncHeaderActions } from './layout.js';
 import { disposeStage, mediaState, openItem, openJavMovie, openPlaylist, openQueue, openTok } from './media.js';
 import { currentBarsContext, entityState, openEntity, revealForIsland, routeEntityPage, showEntityMissing } from './entity.js';
@@ -47,7 +47,7 @@ if(location.pathname==='/'){
 }
 /* 没有上次的布局记录时，提前确认新作那一行是否需要留位。 */
 if(isFeedNewPath(decodeURIComponent(location.pathname))){
-  if(catalogState.homeHasFeed===null)loadingState.entityShapesReady=loadEntityShapes();
+  if(catalogState.homeHasFeed===null)void ensureEntityShapes();
   prepareHomeFeed($('#feedNew'));
 }
 mountSidebar();
@@ -149,6 +149,7 @@ compositionState.shellActions = {
 
   // 索引页与资料页的元素用。
   configurable:()=>!!runtimeConfigurable,
+  loadPeopleNames:()=>{void ensureEntityShapes()},
   /* 整页画上之后：索引页重读侧栏按下态、重排吸顶；资料页重拉侧栏与顶部横条，按取到的名字重写标题（按 ID 直达时导航那一刻还不知道名字）。 */
   surfaceShown:kind=>{if(kind==='index'){syncNavigation();scheduleStickySurfaces()}else{buildBars();loadingState.syncPageTitle(location.href)}},
   entity:{
@@ -197,7 +198,7 @@ compositionState.shellActions = {
         });
         void loading.then(()=>{
           if(effects.isActive&&peachHistory.navigation.seq===seq){
-            loadingState.entityShapesReady??=loadEntityShapes();
+            void ensureEntityShapes();
           }
         });
       }else void buildBars().catch(error=>console.error('目录横条装载失败',error));

@@ -97,6 +97,7 @@ async function openIndex(actions: ShellActions, kind: IndexPageKind, search: str
   if (!host) return;
   const path = `/${kind}` as const;
   const params = indexParams(kind, search);
+  if (kind === 'performers' || kind === 'creators') actions.loadPeopleNames?.();
   const layout = peopleLayoutOf(appSettingsStore().value.peopleLayout);
   const reuse = !!host.querySelector('[data-index-page]') && !host.hidden;
   if (!reuse) {

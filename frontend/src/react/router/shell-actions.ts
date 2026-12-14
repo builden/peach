@@ -100,6 +100,7 @@ export interface ShellActions {
   // ── 索引页与资料页的元素用（`pages/index-entity.tsx`）：取的都是只有壳才有的状态 ──
   /** 本机能不能改配置：壳启动时探过一次的那个值，索引页交给页面。 */
   configurable?(): boolean;
+  loadPeopleNames?(): void;
   /** 元素打开的那一页首屏画上之后报一次：索引页让壳同步侧栏与顶栏、排吸顶；资料页让壳按这一页的语境重画顶部
    *  三层。 */
   surfaceShown?(kind: 'index' | 'entity', path: string): void;

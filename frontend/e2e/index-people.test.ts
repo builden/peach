@@ -25,6 +25,41 @@ describe('本地与在线艺人共用名册布局', () => {
   let browser: Browser;
   before(async () => { browser = await launch() });
   after(async () => { await browser?.close() });
+  it('直达艺人名册后显示简体译名，切换名册时复用姓名资料', { timeout: 60_000 }, async () => {
+    const names = [
+      { id: 901, kind: 'performer', canonical_name: 'みつは', ja: 'みつは', zh_cn: '三叶' },
+      { id: 902, kind: 'creator', canonical_name: 'ひかり', ja: 'ひかり', zh_cn: '光' },
+    ];
+    let shapeRequests = 0;
+    let release!: () => void;
+    const held = new Promise<void>(resolve => { release = resolve });
+    const opened = await visit(browser, '/performers', VIEWPORTS[0], async page => {
+      await page.route('**/api/entity/shapes', async route => {
+        shapeRequests++;
+        await held;
+        await route.fulfill({ json: { ok: true, entities: [], name_variants: names } });
+      });
+      await page.route('**/api/index?**', route => {
+        const kind = new URL(route.request().url()).searchParams.get('kind');
+        return route.fulfill({ json: {
+          items: names.filter(person => kind === `${person.kind}s`)
+            .map(person => ({ k: person.canonical_name, n: 1, entity_id: person.id })),
+          has_more: false,
+        } });
+      });
+    });
+    try {
+      const { page } = opened;
+      const personName = page.locator('#index [data-index-name]');
+      await personName.filter({ hasText: /^みつは$/ }).waitFor();
+      release();
+      await personName.filter({ hasText: /^三叶$/ }).waitFor();
+      const roster = page.getByRole('navigation', { name: '人物名册', exact: true });
+      await roster.getByRole('link', { name: '卖家', exact: true }).click();
+      await personName.filter({ hasText: /^光$/ }).waitFor();
+      assert.equal(shapeRequests, 1);
+    } finally { release(); await opened.close() }
+  });
   it('在名册列表拖动框选后保留全部命中行', { timeout: 60_000 }, async () => {
     const opened = await visit(browser, '/performers', VIEWPORTS[0]);
     try {
