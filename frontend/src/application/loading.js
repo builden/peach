@@ -61,6 +61,13 @@ export function renderCatalogLoading(label=t('shell:skeleton.loadingVideos')){
 
 export function hideDiscoveryBars(){$('#catalogFilter').style.display='none';syncCatalogFilterScreen()}
 
+export function ensureEntityShapes(){
+  const effects=applicationEffects;
+  return loadingState.entityShapesReady??=loadEntityShapes().finally(()=>{
+    if(effects===applicationEffects&&!feedState.entityShapesComplete)loadingState.entityShapesReady=null;
+  });
+}
+
 export function waitEntityShapes(){
   const deadline=new Promise(resolve=>{
     let left=loadingState.ENTITY_SHAPES_WAIT,last=performance.now();
@@ -71,7 +78,7 @@ export function waitEntityShapes(){
     };
     applicationEffects.delay(tick,50);
   });
-  return Promise.race([loadingState.entityShapesReady||=loadEntityShapes(),deadline]);
+  return Promise.race([ensureEntityShapes(),deadline]);
 }
 
 export function renderInitialSurfaceLoading(){
