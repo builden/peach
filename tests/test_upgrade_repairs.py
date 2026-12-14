@@ -98,6 +98,36 @@ class UpgradeRepairTests(unittest.TestCase):
         with self.database.read_connection() as connection:
             self.assertEqual(connection.execute('SELECT code FROM asset WHERE id=6').fetchone()[0], 'CDRP-010')
 
+    def test_old_stock_receipt_enqueues_metadata_for_newly_recognised_edition_prefixes(self):
+        from peach import upgrade_stock_repair
+
+        self.service.prepare()
+        receipt = upgrade_repairs._read(self.service.receipt)
+        stock = receipt[upgrade_stock_repair.RECEIPT]
+        stock.pop(upgrade_stock_repair.EDITION_PREFIX)
+        stock[upgrade_stock_repair.METADATA] = 7
+        receipt['dispatch_complete'] = True
+        self.seed_receipt(receipt)
+        self.asset(1, code=None)
+        self.asset(2, code=None, owner='user:manual')
+        self.asset(3, code=None)
+        self.asset(4, code='ABC-123', owner='user:manual')
+        with self.database.write_transaction() as connection:
+            connection.execute("UPDATE asset SET name='[LTX模型破解]ABC-123-UC.mp4' WHERE id IN (1,2,4)")
+            connection.execute("UPDATE asset SET name='[Review]ABC-123.mp4' WHERE id=3")
+
+        self.service.prepare()
+        self.service.tick()
+        queued = upgrade_repairs._read(self.service.receipt)
+        rule = upgrade_stock_repair.EDITION_PREFIX
+        self.assertEqual(queued[upgrade_stock_repair.RECEIPT][upgrade_stock_repair.METADATA], 7)
+        self.assertEqual(queued[upgrade_stock_repair.RECEIPT][rule], 1)
+        self.assertEqual({key for key in queued['queued'] if upgrade_repairs.item_of(key)},
+                         {f'upgrade-library:{rule}:1'})
+        self.service.prepare()
+        self.service.tick()
+        self.assertEqual(upgrade_repairs._read(self.service.receipt)['queued'], queued['queued'])
+
     def test_stock_repairs_settle_per_item_and_use_only_the_required_stage(self):
         from peach import upgrade_stock_repair
 

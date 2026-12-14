@@ -407,6 +407,7 @@ _CODE_BODY = re.compile(r"^(?:\d{3})?[A-Za-z]{2,8}[-_. ]?\d{2,5}$")
 
 #: 论坛导出的完整 URL 包装只解开一层，内部沿用文件名与用户规则。
 _FORUM_URL_WRAPPER = re.compile(r"^\[url\](.+)\[(?:\||/)url\]$", re.I)
+_FILENAME_EDITION_HEAD = re.compile(r"^(?:\[LTX模型破解\]|【LTX模型破解】)[-_.\s]*", re.I)
 _REMUX_CODE_TAIL = re.compile(r"\(([A-Za-z]{2,8}-\d{2,5})\)\[BD[ ._-]Remux\]$", re.I)
 _INLINE_STUDIO_CODE = re.compile(
     rf"(?<![A-Za-z0-9])(?:(?:\d{{3}})?[A-Za-z]{{2,8}}-\d{{2,5}}|{_KIRARI_BODY}|{DIGIT_LABEL_PATTERN}-\d{{2,5}})"
@@ -1083,6 +1084,11 @@ def _code_from_patterns(name: str, patterns: Iterable[re.Pattern]) -> str | None
     return None
 
 
+def strip_filename_edition_prefix(stem: str) -> str:
+    """已去掉前置推广域名时，摘掉登记的方括号版次。"""
+    return _FILENAME_EDITION_HEAD.sub("", stem, count=1)
+
+
 def release_code_from_filename(name: str | None, *, patterns: Iterable[re.Pattern] = ()) -> str | None:
     r"""文件名带分卷、画质和重复计数，剥掉噪声后再解析。
 
@@ -1105,9 +1111,12 @@ def release_code_from_filename(name: str | None, *, patterns: Iterable[re.Patter
         if custom:
             return custom
         stem = _ASSET_EXTENSION.sub("", name)
+    cleaned = strip_promo_markers(stem)
+    unlabelled = strip_filename_edition_prefix(cleaned)
+    if unlabelled != cleaned:
+        name = stem = cleaned = unlabelled
     if western_release_identity(stem):
         return None
-    cleaned = strip_promo_markers(stem)
     remux = _REMUX_CODE_TAIL.search(cleaned)
     if remux:
         codes = {normalise_code_key(code) for code in _INLINE_STUDIO_CODE.findall(cleaned)}

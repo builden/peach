@@ -1160,18 +1160,20 @@ class UpgradeRepairs:
         from .image_ocr import OcrUnavailable
         from .settings_file import load_config
         receipt = _read(self.receipt)
-        if receipt.get(upgrade_stock_repair.RECEIPT) is not None:
+        stock = receipt.get(upgrade_stock_repair.RECEIPT)
+        if stock is not None and upgrade_stock_repair.EDITION_PREFIX in stock:
             return
         config = self.config or load_config()
         try:
             with self.contract.database.read_connection() as connection:
-                targets = upgrade_stock_repair.collect(connection, config, self.contract)
+                targets = upgrade_stock_repair.collect(connection, config, self.contract) if stock is None else {}
+                targets[upgrade_stock_repair.EDITION_PREFIX] = upgrade_stock_repair.edition_prefix_assets(connection)
         except (OSError, ValueError, OcrUnavailable):
             LOGGER.exception('Could not read existing evidence for stock repair')
             return
         rows = [{'rule': f'media:{rule}', 'asset_id': asset_id}
                 for rule, ids in targets.items() for asset_id in ids]
-        receipt[upgrade_stock_repair.RECEIPT] = {rule: len(ids) for rule, ids in targets.items()}
+        receipt[upgrade_stock_repair.RECEIPT] = {**(stock or {}), **{rule: len(ids) for rule, ids in targets.items()}}
         if rows:
             receipt['dispatch_complete'] = False
         self._save_receipt(receipt, [('seed', rows)])

@@ -7,7 +7,8 @@ from pathlib import Path
 import re
 
 from . import artifact_rules, junk_visual, upgrade_rules, western_artwork
-from .catalog_rules import compile_code_patterns, normalise_code_key, release_code_from_filename
+from .catalog_rules import (compile_code_patterns, normalise_code_key, release_code_from_filename,
+                            strip_filename_edition_prefix, strip_promo_markers)
 from .field_owners import SCAN_FILENAME, owner_of
 from .images import measure_image_file
 from .library_nfo import NFO_PARSER_VERSION
@@ -19,7 +20,8 @@ RECEIPT = 'stock-repair-1'
 COVER = 'stock-cover-1'
 METADATA = 'stock-metadata-1'
 VISUAL = 'stock-visual-1'
-STAGE = {COVER: 'covers', METADATA: 'metadata', VISUAL: 'visual'}
+EDITION_PREFIX = 'stock-edition-prefix-1'
+STAGE = {COVER: 'covers', METADATA: 'metadata', VISUAL: 'visual', EDITION_PREFIX: 'metadata'}
 
 
 def _json(path):
@@ -104,6 +106,27 @@ def needs_filename_code(row, patterns=()):
     found = release_code_from_filename(filename, patterns=patterns)
     return (bool(found and found.startswith(('CDRP-', 'S2MBD-')))
             and code != found and (not code or normalise_code_key(code) == found))
+
+
+def edition_prefix_assets(connection) -> list[int]:
+    """曾被前置版次挡住的在库影片，按现行采集判据补认番号。"""
+    from .library_processing import _configured_code_patterns, _filename_code
+
+    patterns = _configured_code_patterns(read_settings(connection).get('codePatterns'))
+    selected = []
+    for raw in connection.execute(
+            "SELECT id,name,field_owners,studio,creator,release_date,region,"
+            "EXISTS(SELECT 1 FROM asset_entity ae JOIN entity e ON e.id=ae.entity_id "
+            "WHERE ae.asset_id=asset.id AND e.kind='performer') AS performers "
+            "FROM asset WHERE medium='video' AND disposal IS NULL AND coalesce(code,'')='' "
+            "AND name LIKE '%ltx%' ORDER BY id"):
+        row = dict(raw)
+        cleaned = strip_promo_markers(row['name'])
+        if (strip_filename_edition_prefix(cleaned) != cleaned
+                and owner_of(row['field_owners'], 'code') in ('', SCAN_FILENAME)
+                and _filename_code(row, patterns)):
+            selected.append(row['id'])
+    return selected
 
 
 def _cover_present(contract, row):

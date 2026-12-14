@@ -165,6 +165,15 @@ class ScrapeGateTests(unittest.TestCase):
 
 
 class ExtractionTests(unittest.TestCase):
+    def test_a_known_edition_prefix_leaves_the_release_code_first(self):
+        for name in ('123456.com@[LTX模型破解]ABC-123-UC.mp4',
+                     '【ltx模型破解】ABC123-C.mp4',
+                     '[LTX模型破解]ABC-123 片名.mp4'):
+            with self.subTest(name=name):
+                self.assertEqual(release_code_from_filename(name), 'ABC-123')
+        self.assertIsNone(release_code_from_filename('[Review]ABC-123.mp4'))
+        self.assertEqual(release_code_from_filename('LTX-123.mp4'), 'LTX-123')
+
     def test_forum_url_wrapper_preserves_filename_and_custom_rules(self):
         for ending in ('[|url]', '[/url]'):
             for extension in ('', '.mp4'):
