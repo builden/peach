@@ -478,6 +478,23 @@ describe('作品卡', () => {
     expect(host.querySelector('[data-media-duration]')?.textContent ?? null).toBe(expected);
   });
 
+  it('封面日期不限制作品类型，只有单人且有发行年龄才在日期上方显示年龄', async () => {
+    const fields = { release_date: '2025-07-20', performer_total: 1, performer_age_at_release: 24 };
+    const { card } = await render(item(7, fields));
+    expect(card.querySelector('[data-media-pic] time')?.getAttribute('datetime')).toBe(fields.release_date);
+    expect(card.querySelector('[data-media-byline] time')).toBeNull();
+    expect(card.querySelector('[data-media-age]')?.textContent).toBe('24 岁');
+    for (const patch of [{ performer_total: 2 }, { performer_age_at_release: undefined }]) {
+      const { card } = await render(item(8, { ...fields, ...patch, is_jav: true }));
+      expect(card.querySelector('[data-media-release]')?.textContent).toBe(fields.release_date);
+      expect(card.querySelector('[data-media-age]')).toBeNull();
+    }
+    const missing = await render(item(9, { ...fields, release_date: ' ' }));
+    expect(missing.card.querySelector('[data-media-publication]')).toBeNull();
+    const selecting = await render(item(10, fields), { selectMode: true });
+    expect(selecting.card.querySelector('[data-media-publication]')).toBeNull();
+  });
+
   it('点标题打开，点署名进资料页，点「未归属」进那一批，点标签在这一屏筛它', async () => {
     const credited = await render(item(7, { creator: '某某', tags: ['苗条'] }));
     await click(credited.host.querySelector('[data-media-title]'));

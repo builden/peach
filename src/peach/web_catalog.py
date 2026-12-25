@@ -16,10 +16,11 @@ import re
 import sqlite3
 import time
 from collections.abc import Callable
+from datetime import date
 from functools import lru_cache
 from pathlib import Path
 
-from . import entities, interface_text, media_libraries, sample_images, settings_file
+from . import entities, interface_text, media_libraries, performer_header, sample_images, settings_file
 
 from .catalog_vocabulary import (CENSORED, EDITION_ORDER, FC2_BONUS_PREFIX, FC2_MAIN_PART, PERFORMER_TAG_PREFIX,
                                  PORTRAIT, current_length_band, current_orientation, current_tag, is_performer_marker)
@@ -734,6 +735,7 @@ def attach_catalog_list_fields(contract: WebContract, rows: list[dict], *, assig
     if not rows:
         return
     attach_catalog_card_identity(contract, rows)
+    _attach_release_ages(contract, rows)
     sources = dict(_download_source_names(contract))
     for r in rows:
         r["cost"] = cost_for(r['location'], r.get('path'))
@@ -798,6 +800,27 @@ def attach_catalog_card_identity(contract: WebContract, rows: list[dict]) -> Non
                 r["creator"] = r["creator_entity"]["name"]
             r["performer_total"] = len(refs) or len(all_performers)
             r["_entity_kinds"] = tuple(canonical)
+
+
+def _attach_release_ages(contract: WebContract, rows: list[dict]) -> None:
+    """只按唯一的女优实体计算发行当天的周岁，署名文本不足以确认身份。"""
+    solo = [(row, row["performer_entities"][0]["id"]) for row in rows
+            if row.get("release_date") and row["performer_total"] == 1 and row["performer_entities"]]
+    if not solo:
+        return
+    with contract.read_connection() as connection:
+        births = performer_header.birth_dates(connection, {person for _, person in solo})
+    for row, person in solo:
+        birth = births.get(person)
+        if not birth:
+            continue
+        try:
+            released = date.fromisoformat(row["release_date"])
+        except (TypeError, ValueError):
+            continue
+        age = performer_header.age_on(birth, released)
+        if age is not None and age >= 0:
+            row["performer_age_at_release"] = age
 
 
 def attach_studio_refs(contract: WebContract, rows: list[dict]) -> None:
@@ -1652,6 +1675,7 @@ def q_related(contract: WebContract, aid, limit=24):
             row.pop("entities", None)
             row.pop("year", None)
     attach_card_performers(contract, picked)
+    _attach_release_ages(contract, picked)
     attach_multipart_groups(contract, picked)
     attach_edition_groups(contract, picked)
     related_tags: dict[int, list[str]] = {}
@@ -1671,7 +1695,6 @@ def q_related(contract: WebContract, aid, limit=24):
             d, related_tags.get(d["id"], ()), d.pop("_entity_kinds", ()),
             sources.get(d["id"], ()),
         )
-        d.pop("release_date", None)
         d.pop("snapshot_path", None)
         d.pop("path", None)
     return {"items": picked[:limit]}

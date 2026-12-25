@@ -3008,6 +3008,36 @@ class WebDataTests(unittest.TestCase):
         con.commit()
         con.close()
 
+    def test_card_release_age_uses_the_solo_performers_displayed_birthday(self):
+        def card():
+            return next(row for row in q_items(self.contract, {})["items"] if row["id"] == 1)
+
+        with self.contract.write_transaction() as connection:
+            connection.execute("UPDATE asset SET release_date='2025-07-20' WHERE id=1")
+        self.assertNotIn("performer_age_at_release", card())
+        with self.contract.write_transaction() as connection:
+            connection.execute(
+                "INSERT INTO performer_profile(entity_id,birth_date,source,source_url,fetched_at) "
+                "VALUES(11,'2000-07-21','test','','now')")
+        self.assertEqual(card()["performer_age_at_release"], 24)
+        related = rm_web.q_related(self.contract, 2)["items"][0]
+        self.assertEqual((related["release_date"], related["performer_age_at_release"]), ("2025-07-20", 24))
+        for birthday, expected in (("2000-07-20", 25), (None, None), ("2026-01-01", None)):
+            with self.contract.write_transaction() as connection:
+                connection.execute("UPDATE entity SET metadata_json=? WHERE id=11", (
+                    json.dumps({"user_profile_corrections": {"fields": {"birth_date": birthday}}}),))
+            self.assertEqual(card().get("performer_age_at_release"), expected)
+        with self.contract.write_transaction() as connection:
+            connection.execute("UPDATE entity SET metadata_json='{}' WHERE id=11")
+        for released in (None, "2025", "2025-02-29"):
+            with self.contract.write_transaction() as connection:
+                connection.execute("UPDATE asset SET release_date=? WHERE id=1", (released,))
+            self.assertNotIn("performer_age_at_release", card())
+        with self.contract.write_transaction() as connection:
+            connection.execute("UPDATE asset SET release_date='2025-07-21' WHERE id=1")
+        self._add_performers(1, ["Canonical Bea"])
+        self.assertNotIn("performer_age_at_release", card())
+
     def test_co_starred_work_carries_every_performer_not_just_the_first(self):
         self._add_performers(1, ["Canonical Bea", "Canonical Cleo"])
         item = rm_web.q_items(self.contract, {"limit": "10"})["items"]

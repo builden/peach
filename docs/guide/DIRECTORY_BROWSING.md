@@ -1,4 +1,4 @@
-<!-- translated-from: docs/zh-CN/guide/DIRECTORY_BROWSING.md sha256:6a06bc5b8572 -->
+<!-- translated-from: docs/zh-CN/guide/DIRECTORY_BROWSING.md sha256:b300e32c1a7e -->
 
 # Directory browsing
 
@@ -50,6 +50,8 @@ Credits you confirmed item by item, different credits set on individual files, a
 Neither directory browsing nor setting credits moves or renames media files. Directory names are used only as identity clues; for the boundaries, see [ADR-0013](../adr/0013-folder-names-are-candidate-evidence.md).
 
 ## Cards and list
+
+Video cards show the release date at the bottom left of the cover, aligned with the duration on the right. If the video credits one actress and Peach has her full birth date and the full release date, her age at release appears just above the date. If the release date is missing, the card shows neither.
 
 The **Cards / List** switch on the right side of the video area changes the display. The home page and profile pages share it, and your choice is saved in Peach and shared by all devices. The list shows the cover, name, credits, duration, size, and play count. On narrow screens, duration and size are shown under the name.
 

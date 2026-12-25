@@ -1,7 +1,7 @@
 /* 馆藏里的一张作品卡：目录网格、资料页作品区、竖屏带与详情页的接着看都是它。
  *
  * 形状：封面格在上，下面一行头像、两行标题、一行署名与大小，再一行
- * 标签。封面格里是来源角标、分卷／版本计数、时长、观看进度；悬停或键盘聚焦时角标淡出，
+ * 标签。封面格里是来源角标、分卷／版本计数、发行日期与年龄、时长、观看进度；悬停或键盘聚焦时角标淡出，
  * 右上角一圈倒计时、右下角「稍后看」，
  * 停够了居中三颗快退、快进与打开详情。叠层纸边说明这张卡代表不止一条（分卷或版次）。
  *
@@ -34,7 +34,7 @@ import { useEntityNames } from '../use-entity-names';
 import type { MediaCardActions, MediaCardHelpers, MediaCardLayout, MediaItem } from '../catalog-grid/types';
 import { ArtSlot } from './art-slot';
 import { ArtworkGapView, failedArtwork, missingArtwork, type ArtworkGap } from './artwork-gap';
-import { CardDate, CardTags, Icon, WhoLabel } from './card-meta';
+import { CardTags, Icon, WhoLabel } from './card-meta';
 import { RecommendationReason } from './recommendation-reason';
 import { useLibraryTints } from './library-tint';
 import { suppressShiftTextSelection } from './row-click';
@@ -256,6 +256,8 @@ function VideoCard({ item, variant, layout, selected, selectMode, seekSeconds, h
   const titleHtml = helpers.titleHtml(item, rawName).trim() || esc(UNNAMED);
   const shownSize = parts?.total_size ?? item.size;
   const shownDuration = parts?.total_duration ?? item.duration;
+  const release = !selectMode && !selected && item.release_date?.trim();
+  const age = item.performer_total === 1 ? item.performer_age_at_release : null;
   const watched = !parts && Number(item.play_seconds) > 0 && Number(item.duration) > 0
     ? Math.min(Number(item.play_seconds) / Number(item.duration), 1) : 0;
   const { avatar, who, cast } = identityParts(item, actions.openEntity);
@@ -299,6 +301,12 @@ function VideoCard({ item, variant, layout, selected, selectMode, seekSeconds, h
       {editions
         ? <span data-media-group="" title={editionNames(editions)}>{t('shell:mediaCard.editionCount', { count: Number(editions.count) })}</span>
         : null}
+      {release ? <span data-media-publication="">
+        {age != null ? <span data-media-age="" role="note" aria-label={t('shell:mediaCard.ageAtRelease', { age })}>
+          {t('shell:mediaCard.age', { age })}
+        </span> : null}
+        <time data-media-release="" dateTime={release}>{release}</time>
+      </span> : null}
       {Number(shownDuration) > 0 ? <span data-media-duration="">{fmtDur(shownDuration)}</span> : null}
       {watched > 0
         ? (
@@ -361,7 +369,6 @@ function VideoCard({ item, variant, layout, selected, selectMode, seekSeconds, h
             {who}{cast}
             {why && variant !== 'next' ? <span data-media-why="" title={why}>{why}</span> : null}
             <span data-media-facts="">
-              {item.is_jav && item.release_date ? <CardDate value={item.release_date} label={item.release_date} /> : null}
               <span data-media-size=""><Icon name="hard-drive" />{Number(shownSize) > 0 ? fmtSize(Number(shownSize)) : t('shell:fileSize.unknown')}</span>
             </span>
           </div>

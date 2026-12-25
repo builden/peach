@@ -120,7 +120,7 @@ body[data-density="dense"] .peach-react [data-media-card][data-variant="short"] 
   background: var(--card-hover-surface);
   box-shadow: 0 0 0 8px var(--card-hover-surface);
 }
-/* 稍后看与已标记是个人状态，和来源色分开：封面左下角各一枚带色图标，两枚可以同时出现。
+/* 稍后看与已标记各一枚带色图标。左下角有发行日期时，状态图标排在左上角的来源旁。
  * 鼠标不在卡上时也一直显示；颜色之外还有字形，不靠颜色单独分辨。 */
 .peach-react [data-media-status] {
   position: absolute;
@@ -146,6 +146,17 @@ body[data-density="dense"] .peach-react [data-media-card][data-variant="short"] 
 .peach-react [data-media-status] svg { width: 15px; height: 15px; fill: currentColor; stroke: currentColor; stroke-width: 1.5; }
 .peach-react [data-media-status] [data-status="later"] { color: var(--color-sky-500); }
 .peach-react [data-media-status] [data-status="flagged"] { color: var(--color-rose-500); }
+.peach-react [data-media-publication] ~ [data-media-status] {
+  top: var(--pic-badge-inset);
+  bottom: auto;
+  left: calc(var(--pic-badge-inset) + 32px);
+  align-items: center;
+  height: 28px;
+  gap: 4px;
+}
+@container media-card (width < 210px) {
+  .peach-react [data-media-publication] ~ [data-media-status] > span { width: 20px; height: 20px; }
+}
 .peach-react [data-media-card]:hover:not(:has([data-media-meta] :is(a[href], button):not([data-media-title], [data-open]):hover)) [data-media-pic] { filter: saturate(.9) brightness(.94); }
 .peach-react [data-select-mode] [data-media-card] { cursor: default; user-select: none; }
 .peach-react [data-select-mode] :is([data-media-open], [data-media-preview], [data-media-later], [data-media-seek]),
@@ -186,7 +197,7 @@ body[data-density="dense"] .peach-react [data-media-card][data-variant="short"] 
   --card-meta-tags: calc(var(--text-caption-1-regular) * 1.45 + var(--tag-pad-y) * 2 + 2px);
   --card-meta-block: calc(var(--text-body-regular) * 2.7 + 12px + var(--card-meta-byline) + var(--card-meta-tags));
 }
-/* 卡宽不到 408px 时署名把日期与体积折到第二行（折行规则见署名行那一节），估计跟着按两行算。 */
+/* 卡宽不到 408px 时署名后的信息折到第二行，估计跟着按两行算。 */
 @container media-card (width < 408px) {
   .peach-react [data-media-card]:not([data-follow-item], [data-jav-card], [data-variant="next"]) [data-media-meta] {
     --card-meta-byline: 38px;
@@ -215,7 +226,7 @@ body[data-density="dense"] .peach-react [data-media-card][data-variant="short"] 
  * 一圈灰黑边。光有 `clip-path` 不够，没有蒙版时 Chrome 照样逐层切。 */
 .peach-react :is([data-media-pic], [data-mix-cover]) {
   --pic-radius: var(--radius-surface);
-  /* 左上角标、右上分卷徽标与右下时长离格边 6px，圆角与格子同心。 */
+  /* 四角的角标离格边 6px，圆角与格子同心。 */
   --pic-badge-inset: 6px;
   --pic-inner-radius: calc(var(--pic-radius) - var(--pic-badge-inset));
   clip-path: inset(0 round var(--pic-radius));
@@ -333,11 +344,14 @@ body[data-density="dense"] .peach-react [data-media-card][data-variant="short"] 
  * 文字走，浅色主题下才看得见。计费来源单独用计费色。115、PikPak 是自带底色的位图，不受颜色影响。 */
 .peach-react [data-media-badge] > span { width: 20px; height: 20px; padding: 0; background: transparent; color: inherit; }
 .peach-react [data-media-badge] > span[class~="metered"] { color: var(--meter); }
-.peach-react [data-media-duration] {
+.peach-react :is([data-media-duration], [data-media-publication]) {
   position: absolute;
-  right: var(--pic-badge-inset, 6px);
   bottom: var(--pic-badge-inset, 6px);
   z-index: 2;
+  transition: opacity .15s ease;
+}
+.peach-react [data-media-duration] { right: var(--pic-badge-inset, 6px); }
+.peach-react :is([data-media-duration], [data-media-publication] > *) {
   padding: 2px 6px;
   border-radius: var(--pic-inner-radius, var(--radius-lg));
   background: color-mix(in srgb, #000 70%, transparent);
@@ -345,7 +359,21 @@ body[data-density="dense"] .peach-react [data-media-card][data-variant="short"] 
   font-family: "Cascadia Mono", Consolas, ui-monospace, "Microsoft YaHei UI", "PingFang SC", monospace;
   font-size: var(--text-caption-1-regular);
   font-variant-numeric: tabular-nums;
-  transition: opacity .15s ease;
+}
+.peach-react [data-media-publication] {
+  left: var(--pic-badge-inset);
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+@container media-card (width < 210px) {
+  .peach-react [data-media-publication] > *,
+  .peach-react [data-media-publication] + [data-media-duration] { line-height: 1.2; padding-inline: 4px; }
+}
+@container media-card (width < 150px) {
+  .peach-react [data-media-publication]:has(+ [data-media-duration]) { bottom: calc(var(--pic-badge-inset) + 1lh + 6px); }
 }
 /* 缺图动作与时长占各自一行，时长为长格式时也不会压住补图按钮。 */
 .peach-react [data-media-card]:not([data-pending-delete]) [data-media-pic]:has(> [data-artwork-gap]) {
@@ -365,7 +393,7 @@ body[data-density="dense"] .peach-react [data-media-card][data-variant="short"] 
  * 它压在倒计时圈上面，只透明的话圈接不到指针；visibility 等淡出走完再翻。关注卡的合并计数同一套
  * （`../follow-feed/follow-feed.css`）。聚焦认 `:focus-visible`，鼠标点过留下的焦点不算。 */
 @media (hover: hover) and (pointer: fine) {
-  .peach-react [data-media-card]:is(:hover, :has(:focus-visible)) :is([data-media-badge], [data-media-duration], [data-follow-sources]) { opacity: 0; visibility: hidden; pointer-events: none; }
+  .peach-react [data-media-card]:is(:hover, :has(:focus-visible)) :is([data-media-badge], [data-media-duration], [data-media-publication], [data-follow-sources]) { opacity: 0; visibility: hidden; pointer-events: none; }
   .peach-react [data-media-card]:is(:hover, :has(:focus-visible)) [data-media-group] {
     opacity: 0;
     visibility: hidden;
@@ -782,7 +810,6 @@ body .peach-react [data-media-card][data-pending-delete][data-jav-card] button[d
 .peach-react [data-variant="next"] [data-media-byline] { flex-wrap: nowrap; }
 .peach-react [data-variant="next"] [data-media-who] { flex: 0 1 auto; max-width: 55%; }
 .peach-react [data-variant="next"] [data-media-why] { flex: 1 1 0; }
-.peach-react [data-variant="next"] :is([data-media-size], [data-media-release]) { display: none; }
 .peach-react [data-variant="next"] [data-media-facts] { display: none; }
 .peach-react [data-media-next-reason] {
   display: -webkit-box;
@@ -804,7 +831,7 @@ body .peach-react [data-media-card][data-pending-delete][data-jav-card] button[d
   -webkit-box-orient: vertical;
 }
 .peach-react [data-media-next-reason]:focus-visible { outline: 2px solid var(--color-border-focus-ring); outline-offset: 2px; }
-/* 窄卡片把日期与体积移到独立一行，保留署名的截断与完整日期。折不折行只看卡宽，不看文字栏宽：
+/* 窄卡片把署名后的信息移到独立一行。折不折行只看卡宽，不看文字栏宽：
  * 文字栏宽随叠几个头像而变，屏外卡的元信息区高度却是按卡宽给的固定估计，两者对不上，卡片进视口
  * 才长高，视口被挤开。单头像卡的文字栏比卡窄 48px，408px 卡宽对应 360px 文字栏；头像多的卡
  * 卡宽够时也排一行，名字截得短一些。JAV 卡的排版另见 `../jav/jav.css`，仍按文字栏宽折行。 */
@@ -903,8 +930,7 @@ body[data-density="dense"] .peach-react [data-media-card] [data-media-why] { dis
 body[data-density="dense"] .peach-react [data-media-card] [data-media-tags] { flex-wrap: nowrap; align-items: flex-start; height: 38px; overflow: hidden; }
 body[data-density="dense"] .peach-react [data-media-text] > [data-media-tags] { margin-top: -4px; }
 body[data-density="dense"] .peach-react [data-media-card] [data-media-tag]:nth-child(n+2) { display: none; }
-/* 密集一档的署名始终一行，窄卡也不像宽松档那样把日期折到下一行，屏外卡按标题、署名、标签
-   各一行估高。放不下时作者名先省略，再让出体积和日期。 */
+/* 密集一档的署名始终一行，屏外卡按标题、署名、标签各一行估高。放不下时让出文件大小。 */
 body[data-density="dense"] .peach-react [data-media-card]:not([data-variant="next"]) [data-media-facts] { flex-basis: auto; }
 @container media-meta (width < 360px) {
   body[data-density="dense"] .peach-react [data-media-card]:not([data-variant="next"]) [data-media-size] { display: none; }
@@ -915,6 +941,7 @@ body[data-density="dense"] .peach-react [data-media-card]:not([data-variant="nex
 
 /* ── 回收站里的卡 ── */
 .peach-react [data-pending-delete] [data-media-duration] { top: 10px; bottom: auto; }
+.peach-react [data-pending-delete] [data-media-trash-mark]:has(~ [data-media-publication]) { left: auto; right: var(--pic-badge-inset); }
 .peach-react [data-pending-delete] :is([data-media-preview], [data-media-later], [data-media-seek]) { display: none; }
 .peach-react [data-media-glyph] {
   display: grid;

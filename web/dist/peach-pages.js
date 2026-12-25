@@ -2,7 +2,7 @@
 (function() {
 	try {
 		var e = typeof globalThis < "u" ? globalThis : typeof window < "u" ? window : typeof global < "u" ? global : typeof self < "u" ? self : {}, t = new e.Error().stack;
-		t && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[t] = "4b989f38-e5c0-4fd6-99b2-4802fbc6a1de", e._sentryDebugIdIdentifier = "sentry-dbid-4b989f38-e5c0-4fd6-99b2-4802fbc6a1de");
+		t && (e._sentryDebugIds = e._sentryDebugIds || {}, e._sentryDebugIds[t] = "7b12381d-e458-47f6-a22d-cb9ec5eb3d5e", e._sentryDebugIdIdentifier = "sentry-dbid-7b12381d-e458-47f6-a22d-cb9ec5eb3d5e");
 	} catch {}
 })();
 var e = Object.create, t = Object.defineProperty, n = Object.getOwnPropertyDescriptor, r = Object.getOwnPropertyNames, i = Object.getPrototypeOf, a = Object.prototype.hasOwnProperty, o = (e, t, n) => () => {
@@ -9835,6 +9835,8 @@ var We = "peach.settings.v1", Ge = {
 	},
 	managedPage: { readOnly: "This device is read-only" },
 	mediaCard: {
+		age: "Age {{age}}",
+		ageAtRelease: "Age {{age}} at release",
 		checkingCause: "Checking the cause",
 		disposalDuplicate: "Duplicate",
 		disposalJunk: "Junk",
@@ -18311,6 +18313,8 @@ var We = "peach.settings.v1", Ge = {
 	},
 	managedPage: { readOnly: "本机当前只能浏览" },
 	mediaCard: {
+		age: "{{age}} 岁",
+		ageAtRelease: "发行时 {{age}} 岁",
 		checkingCause: "正在查原因",
 		disposalDuplicate: "重复",
 		disposalJunk: "垃圾",
@@ -63419,4 +63423,4 @@ Rt(), bR();
 var SR = document.getElementById("peach-page"), CR = SR ? xR[SR.dataset.page ?? ""] : void 0;
 SR && CR && (0, qt.createRoot)(SR).render(/* @__PURE__ */ (0, G.jsx)(X8, { children: /* @__PURE__ */ (0, G.jsx)(CR, { data: { ...SR.dataset } }) }));
 
-//# debugId=4b989f38-e5c0-4fd6-99b2-4802fbc6a1de
+//# debugId=7b12381d-e458-47f6-a22d-cb9ec5eb3d5e
