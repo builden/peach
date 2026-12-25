@@ -1,5 +1,5 @@
 /* 作品卡（`./media-card.tsx`）与关注卡（`../follow-feed/follow-card.tsx`）文字栏里共用的几格：署名里的名字、
- * 日期与标签行。两张卡的数据和动作不同，整张卡不合并；这几格的结构、字形与样式钩子只写这一份，
+ * 标签行以及关注卡的日期。两张卡的数据和动作不同，整张卡不合并；这几格的结构、字形与样式钩子只写这一份，
  * 区别经参数进来——名字外面包按钮还是链接由调用方给，标签能不能点由 `readOnly` 定。
  * 几何与配色都在 `./media-card.css` 的 `data-media-*` 上。 */
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';

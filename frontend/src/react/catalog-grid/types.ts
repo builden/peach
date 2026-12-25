@@ -29,6 +29,7 @@ export interface MediaItem {
   first_seen?: string | null;
   last_played?: string | number | null;
   release_date?: string | null;
+  performer_age_at_release?: number;
   play_seconds?: number | null;
   play_count?: number | null;
   leave_ratio?: number | null;

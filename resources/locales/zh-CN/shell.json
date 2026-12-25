@@ -519,6 +519,8 @@
     "readOnly": "本机当前只能浏览"
   },
   "mediaCard": {
+    "age": "{{age}} 岁",
+    "ageAtRelease": "发行时 {{age}} 岁",
     "checkingCause": "正在查原因",
     "disposalDuplicate": "重复",
     "disposalJunk": "垃圾",

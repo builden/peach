@@ -565,6 +565,8 @@
     "readOnly": "This device is read-only"
   },
   "mediaCard": {
+    "age": "Age {{age}}",
+    "ageAtRelease": "Age {{age}} at release",
     "checkingCause": "Checking the cause",
     "disposalDuplicate": "Duplicate",
     "disposalJunk": "Junk",

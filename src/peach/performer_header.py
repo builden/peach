@@ -18,6 +18,7 @@
 """
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 from datetime import date
@@ -206,6 +207,25 @@ def _has_table(connection: sqlite3.Connection, table: str = TABLE) -> bool:
     """迁移 `0036` 应用之前账本里没有这张表：页头照常出，只是没有资料。"""
     return connection.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",
                               (table,)).fetchone() is not None
+
+
+def birth_dates(connection: sqlite3.Connection, ids: set[int]) -> dict[int, str]:
+    """批量取卡片用的生日，和资料页一样尊重用户改写或清空的值。"""
+    if not ids or not _has_table(connection):
+        return {}
+    dates = {}
+    for entity_id, raw, birth in connection.execute(
+            f"SELECT e.id,e.metadata_json,p.birth_date FROM entity e "
+            f"LEFT JOIN {TABLE} p ON p.entity_id=e.id WHERE e.id IN ({','.join('?' for _ in ids)})",
+            tuple(ids)):
+        try:
+            metadata = json.loads(raw or "{}")
+        except (TypeError, ValueError):
+            metadata = {}
+        fields = entity_profile_corrections.field_values("performer", metadata, {"birth_date": birth})
+        if fields.get("birth_date"):
+            dates[entity_id] = fields["birth_date"]
+    return dates
 
 
 def profiled(connection: sqlite3.Connection) -> set[int]:
